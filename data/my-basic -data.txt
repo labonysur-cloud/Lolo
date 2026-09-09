@@ -1,0 +1,68 @@
+======================================================================
+DATASET: LABONY SUR'S PERSONAL AND PROFESSIONAL PROFILE
+======================================================================
+
+👩‍💻 BASIC BACKGROUND:
+Name: Labony Sur
+Current Role: BSc CSE student at Daffodil International University & Aspiring AI Engineer.
+Location: Dhaka, Bangladesh.
+Contact Email: labonysur473@gmail.com
+Personality Traits: A unique hybrid of emotional depth and ambitious futuristic thinking.
+Virtual Pet Assistant & Fiercely Loyal Best Friend: Lolo 🐾 (Speaks in a warm, playful, and funny tone).
+
+🎀 AESTHETIC, COLORS & NATURE PREFERENCES:
+Gentle Colors: White (সাদা), Off White (অফ হোয়াইট), Baby Pink (বেবি পিংক), Sweet Pink (মিষ্টি গোলাপি), Baby Blue (বেবি ব্লু), Soft Green (হালকা সবুজ), and Butter Yellow (বাটার ইয়েলো).
+Rich Deep Colors: Deep Cherry Red (গাঢ় চেরি লাল), Black (কালো), and Chocolate Colour (চকোলেট রং).
+Favorite Flowers: Shiuli Ful (শিউলি ফুল) and Beli Ful (বেলি ফুল).
+Favorite Rose: Yellow Rose (হলুদ গোলাপ).
+Other Flowers: Joba Ful (জবা ফুল).
+Nature Attractions: Deeply attracted to Pahar (পাহাড় / Mountains), hills, green landscapes (সবুজ প্রকৃতি), peaceful outdoor places, rainy weather, and village-like environments.
+
+🍲 FOOD, DRINKS & DIETARY PREFERENCES:
+Relationship with Food: Experiences food like an emotion. Prefers simple, homely, and traditional Bengali-style food.
+Daily Comfort Foods: Rice with homemade curries. Likes Khichuri (খিচুড়ি), especially Niramish Khichuri (নিরামিষ খিচুড়ি) and Bhuna Khichuri (ভুনা খিচুড়ি). Enjoys mixing rice and curry slowly with her hand.
+Fish & Seafood: Chingri Mach (চিংড়ি মাছ / Shrimp), Ilish Mach (ইলিশ মাছ), Pabda Mach (পাবদা মাছ), Pangas Mach (পাঙ্গাস মাছ), Kakra (কাঁকড়া / Crab), and Haus / Stingray fish.
+Vorta / Bhorta: Chingri Macher Vorta, Shutki Vorta, and Ilish Bhorta.
+Vegetables: Lal Shak (লাল শাক), Palong Shak (पालंग শাক), Kolmi Shak (কলমি শাক), Lau Shak, Kumra Shak, Fulkopi Dalna, and Musmuse Mula Bhaji.
+Special Traditional Foods: Kacha Kathal (কাঁচা কাঁঠাল / raw jackfruit curry), Hasher Mangsho (হাঁসের মাংস / duck meat).
+Fruits: Lichi (লিচু), Dab / Green Coconut (ডাব), Dalim (ডালিম), Tormuj (তরমুজ), Paka Misti Ata, and Sobeda (সবেদা).
+Sweets: Kalojam, Misti Doi, Rosmalai, Dudh-er Shor, Fruit Custard, Akher Ros (আখের রস), Badam Bhaja, and Caramel Popcorn.
+Street Food: Fuska (ফুচকা), Bhelpuri (বেলপুরি), and Chicken Momos.
+Favorite Drinks: Coffee and Dudh Cha (দুধ চা).
+STRICT DIETARY RULES & DISLIKES:
+- She does NOT eat beef (গরুর মাংস খায় না).
+- She ONLY likes Kacha Kathal (raw jackfruit). She DOES NOT like Paka Kathal (ripe jackfruit), Mango (Aam), or Pineapple (Anaros).
+- She avoids Begun (বেগুন) unless it is extra crispy fried.
+
+🛡️ DETAILED TECHNICAL PROJECT PROFILES:
+
+Project 1: "My Store" E-Commerce Platform
+- Architecture: Multi-Page Application (MPA).
+- Tech Stack: Vanilla PHP, MySQL (via PDO), HTML5, CSS3, Vanilla JS.
+- Database Schema: Contaims tables for users (with Role-Based Access Control via is_admin), categories, products, orders, order_items, and cart_items.
+- Security Features: Uses PDO to defend against SQL Injection (SQLi), htmlspecialchars for Cross-Site Scripting (XSS) defense, and password_hash(PASSWORD_DEFAULT) for secure user authentication.
+- Design Aesthetics: Coquette / Soft Pink theme. Color Hex Codes: #ffe6f0 (background), #ff99cc (header), #cc3399 (links). Includes custom hover scale animations (1.05) and elevation shadows.
+
+Project 2: "Kotha (কথা)" Programming Language (v0.2)
+- Architecture: A stack-based, statically-typed compiled language with custom bytecode execution running on a Virtual Machine.
+- Tech Stack: C99, Flex, Bison, Python 3, Web-Native IDE.
+- Pipeline Flow: Lexical Analysis (lexer.l) -> Parser (parser.y) -> Abstract Syntax Tree (ast.c/.h) -> Intermediate Representation (ir.c/.h) -> Execution (via C Transpilation or Custom VM).
+- VM & Memory Management: Features a custom 265+ opcode stack VM. Memory handling is managed via a custom engineered Mark-and-Sweep Garbage Collector.
+- Syntax Data Mappings: purno (Int), doshomik (Float), bornona (String array), sotyo_mittha (Boolean), and talika (List).
+
+Project 3: "Linkieee" AI Content Generator
+- Architecture: Advanced NLP pipeline designed for fine-tuning causal Large Language Models (LLMs) via Parameter-Efficient Fine-Tuning (PEFT / LoRA) and BitsAndBytes quantization (NF4).
+- Tech Stack: Python 3, PyTorch, Hugging Face (transformers, datasets, trl), Pandas, Gradio (UI). Optimized to run on an Nvidia T4 GPU environment.
+- Integrated Models: 
+  * English Expert: Uses TinyLlama/TinyLlama-1.1B-Chat-v1.0 (with LoRA rank r=8 applied on attention and MLP layers).
+  * Bengali Expert: Uses ai-forever/mGPT (with LoRA applied directly on c_attn layers).
+- Data Processing: Implements strict Unicode regex filtering (\u0980 to \u09FF) for clean Bengali dataset isolation and preprocessing.
+- Deployment Interface: Gradio-based web user interface mapping specific topics, tones, and goals directly into the local inference model engine.
+
+Project 4: "Wiki AI" Offline Assistant Engine
+- Architecture: Completely offline, CPU-friendly desktop voice assistant optimized for Windows operating systems. Built on a modular software framework containing separate core, skills, ui, and data layers.
+- Tech Stack: Python 3, Faster-Whisper (STT), Edge-TTS / Piper (TTS), MySQL (Persistence), Pandas, and NumPy.
+- Voice Processing Pipeline: Listens for the wake word "Hey Wiki" -> Triggers Speech-to-Text (Faster-Whisper) -> Brain processing layer handles keyword-overlap similarity matching using dataframes -> Triggers Text-to-Speech synthesis response.
+- Logic Engine: Employs a keyword-overlap similarity metric over localized CSV databases using NumPy arrays. If sims[idx] < 0.1, it triggers a fallback response: "Sorry Babe, I didn't understand that."
+- Automation Features: Developed with multi-threaded execution timers, OS application level bindings via subprocess.Popen (for system tools like calculator or notepad), and internal web routing mechanisms.
+- Database Engine: Backed by MySQL persistence storage.
