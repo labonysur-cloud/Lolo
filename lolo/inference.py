@@ -128,6 +128,98 @@ class LoloReply:
     mode: str
 
 
+def _casual_chat_reply(question: str, lang: str) -> Optional[LoloReply]:
+    """Handle basic polite conversation cleanly in EN, Banglish, and Bangla (no emojis, no em-dashes)."""
+    raw = question.lower().strip("!?.,।~ ")
+    if not raw:
+        return None
+
+    # Greetings
+    if raw in {
+        "hi", "hii", "hiii", "hello", "helloo", "hey", "hey lolo", "hi lolo",
+        "hello lolo", "yo", "hola", "namaste", "nomoskar", "assalamu alaikum",
+        "salam", "হ্যালো", "হাই", "নমস্কার", "আসসালামু আলাইকুম", "সালাম",
+    }:
+        ans = (
+            "হ্যালো! আমি লোলো (｡•ᴗ•｡) লাবণ্য, ওর প্রজেক্ট, রিসার্চ বা কাজ নিয়ে যা জানতে চাও জিজ্ঞাসা করতে পারো।"
+            if lang == "bn"
+            else "Hi! I am Lolo (｡•ᴗ•｡) Ask me anything about Labony, her projects, research, or work."
+        )
+        return LoloReply(ans, "greeting", [], "greeting", lang, "conversation")
+
+    # Good morning / afternoon / evening / night
+    if any(p in raw for p in ("good morning", "shuprobhat", "সুপ্রভাত")):
+        ans = (
+            "সুপ্রভাত! আজকের দিনটা সুন্দর কাটুক (•‿•) কী জানতে চাও?"
+            if lang == "bn"
+            else "Good morning! Hope you have a lovely day (•‿•) What would you like to know about Labony?"
+        )
+        return LoloReply(ans, "greeting", [], "greeting", lang, "conversation")
+
+    if any(p in raw for p in ("good night", "shubho ratri", "শুভ রাত্রি", "gn")):
+        ans = (
+            "শুভ রাত্রি! ভালো ঘুমিও, পরে আবার কথা হবে (｡•ᴗ•｡)"
+            if lang == "bn"
+            else "Good night! Sleep well and come chat again anytime (｡•ᴗ•｡)"
+        )
+        return LoloReply(ans, "farewell", [], "greeting", lang, "conversation")
+
+    if raw in ("good evening", "good afternoon", "শুভ সন্ধ্যা", "শুভ দুপুর"):
+        ans = (
+            "শুভ সময়! বলো, লাবণ্য সম্পর্কে কী জানতে চাও? (•‿•)"
+            if lang == "bn"
+            else "Good day! How can I help you learn about Labony? (•‿•)"
+        )
+        return LoloReply(ans, "greeting", [], "greeting", lang, "conversation")
+
+    # How are you
+    if any(p in raw for p in ("how are you", "how r u", "kemon ac", "kemon as", "কেমন আছ", "কেমন আছেন")):
+        ans = (
+            "আমি বেশ ভালো আছি! ছোট্ট কিন্তু মনোযোগী (•‿•) তুমি কেমন আছো?"
+            if lang == "bn"
+            else "I am doing great, small and happy to help (•‿•) How are you doing?"
+        )
+        return LoloReply(ans, "conversation", [], "greeting", lang, "conversation")
+
+    # Thanks
+    if raw in ("thanks", "thank you", "thank u", "thx", "ty", "dhonnobad", "ধন্যবাদ", "থ্যাংকস", "থ্যাঙ্ক ইউ"):
+        ans = (
+            "একদমই স্বাগতম! আরও কিছু জানতে চাইলে বলো (*•̀ᴗ•́*)"
+            if lang == "bn"
+            else "You are very welcome! Let me know if you want to ask anything else (*•̀ᴗ•́*)"
+        )
+        return LoloReply(ans, "conversation", [], "greeting", lang, "conversation")
+
+    # Bye / Farewell
+    if raw in ("bye", "byee", "goodbye", "good bye", "see you", "see ya", "tata", "বাই", "টাটা", "বিদায়", "বিদায়"):
+        ans = (
+            "বাই! আবার কথা হবে, ভালো থেকো (｡•ᴗ•｡)/"
+            if lang == "bn"
+            else "Bye! Take care and come back anytime (｡•ᴗ•｡)/"
+        )
+        return LoloReply(ans, "farewell", [], "greeting", lang, "conversation")
+
+    # What can you do / help
+    if any(p in raw for p in ("what can you do", "help", "ki korte paro", "কী করতে পার", "কি করতে পার")):
+        ans = (
+            "আমি মূলত লাবণ্য শূরের সম্পর্কেই জানি (•‿•) ওর পড়াশোনা, রিসার্চ পেপার, প্রজেক্ট, ওয়েবসাইট, স্কিল আর পছন্দের জিনিস নিয়ে বলতে পারি। ছোটখাটো হ্যালো বা বাই-ও পারি, তবে বাইরের সাধারণ প্রশ্ন না জানলে ভদ্রভাবে জানিয়ে দিই।"
+            if lang == "bn"
+            else "I mainly know about Labony Sur (•‿•) I can answer about her education, research papers, projects, website, skills, and favorites. I can also handle basic greetings like hi, hello, thanks, and bye. If I do not know something, I will say so honestly."
+        )
+        return LoloReply(ans, "about Lolo", [], "greeting", lang, "conversation")
+
+    # Sorry / nice to meet you / ok
+    if raw in ("ok", "okay", "nice", "cool", "great", "awesome", "আচ্ছা", "ঠিক আছে", "বেশ"):
+        ans = (
+            "বেশ! আর কিছু জানতে চাইলে লিখে ফেলো (•‿•)"
+            if lang == "bn"
+            else "Okay! Feel free to ask anything else about Labony (•‿•)"
+        )
+        return LoloReply(ans, "conversation", [], "greeting", lang, "conversation")
+
+    return None
+
+
 class LoloEngine:
     """Complete deployment engine: Verified bilingual KB + SillyRAG v1.0 + SillyLM."""
 
@@ -238,24 +330,32 @@ class LoloEngine:
         q = question.strip()
         lang = detect_language(q)
 
-        # 1. Secret guard & greetings
+        # 1. Secret guard
         res = self.rag.query(q, top_k=3)
         if res.route == "sensitive":
-            return LoloReply(res.extractive_answer, "rule", [], "sensitive", lang, self.mode)
-        if res.route == "greeting":
-            return LoloReply(res.extractive_answer, "rule", [], "greeting", lang, self.mode)
+            msg = (
+                "দুঃখিত, আমি লাবণ্যের কোনো পাসওয়ার্ড, API key বা গোপন তথ্য শেয়ার করি না (•_•)"
+                if lang == "bn"
+                else "Sorry, I never share passwords, API keys, or private credentials (•_•)"
+            )
+            return LoloReply(msg, "rule", [], "sensitive", lang, self.mode)
 
-        # 2. Verified bilingual fact handlers (12/12 regression-tested!)
+        # 2. Basic casual conversation (greetings, thanks, bye, help)
+        casual = _casual_chat_reply(q, lang)
+        if casual is not None:
+            return LoloReply(casual.answer, casual.source_label, [], "greeting", lang, self.mode)
+
+        # 3. Verified bilingual fact handlers (12/12 regression-tested!)
         verified = self._verified_handler(q, lang)
         if verified is not None:
             return verified
 
-        # 3. Check grounding support (abstain on unrelated general trivia)
+        # 4. Check grounding support (politely abstain on unrelated questions)
         if not res.doc_ids or not self._has_support(q, res.doc_ids):
             msg = (
-                "এই তথ্যটি আমার Knowledge Base-এ নেই। লাবণ্য বা তার প্রজেক্ট সম্পর্কে জিজ্ঞাসা করুন!"
+                "দুঃখিত, আমি এই প্রশ্নের উত্তর জানি না (｡•́︿•̀｡) আমি শুধু লাবণ্য, ওর রিসার্চ, প্রজেক্ট আর ওয়েবসাইট সম্পর্কে জানি। এগুলো নিয়ে কিছু জিজ্ঞাসা করতে পারো।"
                 if lang == "bn"
-                else "I don't know that. Ask me about Labony or her projects!"
+                else "Sorry, I do not know the answer to that yet (｡•́︿•̀｡) I am trained specifically to talk about Labony, her research, projects, and website. Feel free to ask about those."
             )
             return LoloReply(msg, "rule", [], "unsupported", lang, self.mode)
 

@@ -3,13 +3,13 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Lolo | SillyLM + SillyRAG Chat</title>
-    <meta name="description" content="Chat interface for Lolo, powered by SillyLM (from-scratch mini Transformer) and SillyRAG v1.0.">
+    <title>Lolo | Personal AI Chat</title>
+    <meta name="description" content="Lolo is a small personal AI built from scratch for Labony Sur, powered by SillyLM and SillyRAG v1.0.">
     <link rel="icon" type="image/png" href="assets/lolo-icon.png">
     <link rel="apple-touch-icon" href="assets/lolo-icon.png">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Noto+Sans+Bengali:wght@400;500;600&family=Noto+Serif+Bengali:wght@600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -18,31 +18,28 @@
 
         <aside id="sidebar" class="sidebar">
             <div class="sidebar-brand">
-                <img src="assets/lolo-icon.png" alt="Lolo mascot" class="brand-icon">
+                <img src="assets/lolo-icon.png" alt="Lolo" class="brand-icon">
                 <div class="brand-text">
                     <strong>Lolo</strong>
-                    <span>SillyLM + SillyRAG</span>
+                    <span data-i18n="brandSub">SillyLM + SillyRAG</span>
                 </div>
             </div>
 
             <button id="new-chat-btn" class="new-chat-btn" type="button">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>
-                <span>New chat</span>
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 5v14M5 12h14"/></svg>
+                <span data-i18n="newChat">New chat</span>
             </button>
 
             <div class="sidebar-section">
-                <div class="sidebar-label">Quick Prompts</div>
-                <div class="prompt-list">
-                    <button class="prompt-item" data-prompt="Who is Labony Sur?">Who is Labony Sur?</button>
-                    <button class="prompt-item" data-prompt="Tell me about BanglaVoice and its DOI.">BanglaVoice publication</button>
-                    <button class="prompt-item" data-prompt="What is the BGLC-KG thesis AUROC?">BGLC-KG lung cancer thesis</button>
-                    <button class="prompt-item" data-prompt="Tell me about Kotha compiler and VM.">Kotha language and VM</button>
-                    <button class="prompt-item" data-prompt="What accuracy did the LC25000 histopathology model get?">LC25000 histopathology</button>
-                    <button class="prompt-item" data-prompt="What is Labony's favorite drink and food?">Favorite food and drinks</button>
-                </div>
+                <div class="sidebar-label" data-i18n="quickPrompts">Quick Prompts</div>
+                <div id="prompt-list" class="prompt-list"></div>
             </div>
 
             <div class="sidebar-spacer"></div>
+
+            <div class="sidebar-note" data-i18n="sidebarNote">
+                Lolo only knows about Labony Sur and basic greetings. If she does not know something, she will tell you honestly (•‿•)
+            </div>
 
             <div class="status-panel">
                 <div class="status-row">
@@ -50,8 +47,8 @@
                     <span id="status-text">Checking backend...</span>
                 </div>
                 <div class="sidebar-actions">
-                    <button id="settings-btn" class="icon-action-btn" type="button">Endpoint</button>
-                    <button id="clear-btn" class="icon-action-btn" type="button">Clear</button>
+                    <button id="settings-btn" class="icon-action-btn" type="button" data-i18n="endpoint">Endpoint</button>
+                    <button id="clear-btn" class="icon-action-btn" type="button" data-i18n="clear">Clear</button>
                 </div>
             </div>
         </aside>
@@ -67,49 +64,38 @@
                         <span id="model-label">SillyLM + SillyRAG v1.0</span>
                     </div>
                 </div>
-                <a class="topbar-link" href="https://labony-sur.vercel.app" target="_blank" rel="noopener noreferrer">Portfolio</a>
+                <div class="topbar-right">
+                    <div class="lang-toggle" role="group" aria-label="Language switch">
+                        <button type="button" class="lang-btn" data-lang="en">EN</button>
+                        <button type="button" class="lang-btn" data-lang="bn">বাংলা</button>
+                    </div>
+                </div>
             </header>
 
             <section id="chat-scroll" class="chat-scroll">
                 <div id="thread" class="thread-container">
                     <div id="welcome-state" class="welcome-state">
                         <img src="assets/lolo-icon.png" alt="Lolo" class="welcome-avatar">
-                        <h1>Meet Lolo</h1>
-                        <p>
-                            A lightweight conversational assistant powered by a decoder-only Transformer
-                            built from scratch and SillyRAG v1.0 retrieval, with zero external APIs or pretrained weights.
+                        <div class="welcome-kaomoji">(｡•ᴗ•｡)</div>
+                        <h1 data-i18n="welcomeTitle">Hi, I am Lolo</h1>
+                        <p class="welcome-desc" data-i18n="welcomeDesc">
+                            I am a small personal AI built from scratch for Labony Sur. I know about her education, research papers, projects, website, skills, and favorite things, plus simple greetings like hi, hello, thanks, and bye. I do not know general world trivia, and if I cannot answer something, I will let you know politely.
                         </p>
-                        <div class="suggestion-grid">
-                            <button class="suggestion-card" data-prompt="Tell me about her published paper and her thesis">
-                                <strong>Research Overview</strong>
-                                <span>BanglaVoice publication and BGLC-KG thesis</span>
-                            </button>
-                            <button class="suggestion-card" data-prompt="What accuracy did the LC25000 histopathology model get?">
-                                <strong>Medical Imaging</strong>
-                                <span>LC25000 ResNet50 and ONNX Runtime Web</span>
-                            </button>
-                            <button class="suggestion-card" data-prompt="Tell me about Kotha compiler and VM">
-                                <strong>Systems Engineering</strong>
-                                <span>Custom Banglish compiler, VM, and GC</span>
-                            </button>
-                            <button class="suggestion-card" data-prompt="Where does Labony study and what is her CGPA?">
-                                <strong>Academic Profile</strong>
-                                <span>University, specialization, and coursework</span>
-                            </button>
-                        </div>
+                        <div id="capability-row" class="capability-row"></div>
+                        <div id="suggestion-grid" class="suggestion-grid"></div>
                     </div>
                 </div>
             </section>
 
             <footer class="composer-wrap">
                 <div class="composer-box">
-                    <textarea id="chat-input" rows="1" placeholder="Message Lolo..." autocomplete="off"></textarea>
+                    <textarea id="chat-input" rows="1" placeholder="Say hi or ask about Labony..." autocomplete="off"></textarea>
                     <button id="send-btn" class="send-btn" type="button" aria-label="Send message">
                         <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2L11 13"/><path d="M22 2L15 22l-4-9-9-4 20-7z"/></svg>
                     </button>
                 </div>
-                <div class="composer-hint">
-                    SillyLM is a small from-scratch research model. Verify important details against retrieved sources.
+                <div class="composer-hint" data-i18n="composerHint">
+                    Built from scratch with zero external APIs or pretrained models. Ask in English, Banglish, or Bangla (•‿•)
                 </div>
             </footer>
         </main>
@@ -119,18 +105,17 @@
     <div id="settings-modal" class="modal-backdrop hidden">
         <div class="modal-card">
             <div class="modal-header">
-                <h2>Backend Endpoint</h2>
+                <h2 data-i18n="modalTitle">Backend Endpoint</h2>
                 <button id="close-modal-btn" class="close-modal-btn" type="button" aria-label="Close">&times;</button>
             </div>
-            <p class="modal-desc">
-                Leave blank for same-origin local serving (<code>scripts/serve.py</code>), or enter your
-                deployed Hugging Face Space URL (for example <code>https://username-sillylm-api.hf.space</code>).
+            <p class="modal-desc" data-i18n="modalDesc">
+                Leave blank for same-origin local serving (scripts/serve.py), or paste your deployed Hugging Face Space URL.
             </p>
-            <label class="field-label" for="api-url-input">API Base URL</label>
+            <label class="field-label" for="api-url-input" data-i18n="apiLabel">API Base URL</label>
             <input id="api-url-input" class="field-input" type="url" placeholder="https://username-sillylm-api.hf.space">
             <div class="modal-actions">
-                <button id="reset-url-btn" class="btn-secondary" type="button">Use Default</button>
-                <button id="save-url-btn" class="btn-primary" type="button">Save &amp; Check</button>
+                <button id="reset-url-btn" class="btn-secondary" type="button" data-i18n="useDefault">Use Default</button>
+                <button id="save-url-btn" class="btn-primary" type="button" data-i18n="saveCheck">Save &amp; Check</button>
             </div>
         </div>
     </div>

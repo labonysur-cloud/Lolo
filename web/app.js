@@ -1,6 +1,100 @@
 (() => {
-    const STORAGE_KEY_MSGS = 'lolo_chat_history_v1';
+    const STORAGE_KEY_MSGS = 'lolo_chat_history_v2';
     const STORAGE_KEY_API = 'lolo_api_base_url_v1';
+    const STORAGE_KEY_LANG = 'lolo_ui_lang_v1';
+
+    const I18N = {
+        en: {
+            brandSub: 'SillyLM + SillyRAG',
+            newChat: 'New chat',
+            quickPrompts: 'Quick Prompts',
+            sidebarNote: 'Lolo only knows about Labony Sur and basic greetings. If she does not know something, she will tell you honestly (•‿•)',
+            endpoint: 'Endpoint',
+            clear: 'Clear',
+            welcomeTitle: 'Hi, I am Lolo',
+            welcomeDesc: 'I am a small personal AI built from scratch for Labony Sur. I know about her education, research papers, projects, website, skills, and favorite things, plus simple greetings like hi, hello, thanks, and bye. I do not know general world trivia, and if I cannot answer something, I will let you know politely.',
+            placeholder: 'Say hi or ask about Labony...',
+            composerHint: 'Built from scratch with zero external APIs or pretrained models. Ask in English, Banglish, or Bangla (•‿•)',
+            modalTitle: 'Backend Endpoint',
+            modalDesc: 'Leave blank for same-origin local serving (scripts/serve.py), or paste your deployed Hugging Face Space URL.',
+            apiLabel: 'API Base URL',
+            useDefault: 'Use Default',
+            saveCheck: 'Save & Check',
+            copy: 'Copy',
+            copied: 'Copied',
+            statusChecking: 'Checking backend...',
+            statusLive: 'Online: SillyLM + SillyRAG',
+            statusRag: 'Online: SillyRAG mode',
+            statusOffline: 'Backend offline',
+            errReach: 'Sorry, I could not reach the backend right now (｡•́︿•̀｡) Start scripts/serve.py locally or set your endpoint URL.',
+            capabilities: [
+                'About Labony',
+                'Projects & Work',
+                'Research Papers',
+                'Basic Greetings',
+                'Honest Abstention',
+            ],
+            prompts: [
+                { label: 'Who is Labony Sur?', q: 'Who is Labony Sur?' },
+                { label: 'BanglaVoice paper', q: 'Tell me about BanglaVoice and its DOI.' },
+                { label: 'BGLC-KG thesis', q: 'What is the BGLC-KG thesis AUROC?' },
+                { label: 'All projects list', q: 'What projects has Labony built?' },
+                { label: 'Education & CGPA', q: 'Where does Labony study and what is her CGPA?' },
+                { label: 'What can you do?', q: 'What can you do?' },
+            ],
+            suggestions: [
+                { title: 'About Labony', sub: 'Education, CGPA, skills, and interests', q: 'Who is Labony Sur?' },
+                { title: 'Research Papers', sub: 'BanglaVoice, OSDR, and BGLC-KG thesis', q: 'Tell me about her published paper and her thesis' },
+                { title: 'Projects & Code', sub: 'Kotha, LC25000, Tingo-Bingo, Scribbleee', q: 'What projects has Labony built?' },
+                { title: 'Say Hello', sub: 'Try a simple greeting or ask what Lolo can do', q: 'What can you do?' },
+            ],
+        },
+        bn: {
+            brandSub: 'SillyLM + SillyRAG',
+            newChat: 'নতুন চ্যাট',
+            quickPrompts: 'দ্রুত প্রশ্ন',
+            sidebarNote: 'লোলো শুধু লাবণ্য শূর সম্পর্কে আর সাধারণ শুভেচ্ছা বিনিময় জানে। কোনো কিছু না জানলে সে ভদ্রভাবে বলে দেবে (•‿•)',
+            endpoint: 'সার্ভার',
+            clear: 'মুছে ফেলুন',
+            welcomeTitle: 'হ্যালো, আমি লোলো',
+            welcomeDesc: 'আমি লাবণ্য শূরের জন্য একেবারে শূন্য থেকে বানানো একটি ছোট্ট ব্যক্তিগত এআই। আমি ওর পড়াশোনা, রিসার্চ পেপার, প্রজেক্ট, ওয়েবসাইট, স্কিল আর পছন্দের জিনিস সম্পর্কে জানি। পাশাপাশি হাই, হ্যালো, ধন্যবাদ বা বাই এর মতো সাধারণ কথাবার্তা বলতে পারি। কোনো প্রশ্ন না জানলে আমি ভদ্রভাবে জানিয়ে দিই।',
+            placeholder: 'হাই বলো অথবা লাবণ্য সম্পর্কে জিজ্ঞাসা করো...',
+            composerHint: 'কোনো বাহ্যিক API বা pretrained model ছাড়াই তৈরি। ইংরেজি, বাংলিশ অথবা বাংলায় লিখতে পারো (•‿•)',
+            modalTitle: 'ব্যাকএন্ড লিংক',
+            modalDesc: 'লোকালে চালানোর জন্য খালি রাখো (scripts/serve.py), অথবা Hugging Face Space এর URL বসাও।',
+            apiLabel: 'API Base URL',
+            useDefault: 'ডিফল্ট',
+            saveCheck: 'সংরক্ষণ করুন',
+            copy: 'কপি',
+            copied: 'কপি হয়েছে',
+            statusChecking: 'ব্যাকএন্ড চেক হচ্ছে...',
+            statusLive: 'অনলাইন: SillyLM + SillyRAG',
+            statusRag: 'অনলাইন: SillyRAG মোড',
+            statusOffline: 'ব্যাকএন্ড পাওয়া যায়নি',
+            errReach: 'দুঃখিত, এই মুহূর্তে ব্যাকএন্ডের সাথে যোগাযোগ করা যায়নি (｡•́︿•̀｡) scripts/serve.py চালু করো অথবা Endpoint সেট করো।',
+            capabilities: [
+                'লাবণ্য সম্পর্কে',
+                'প্রজেক্ট ও কাজ',
+                'রিসার্চ পেপার',
+                'সাধারণ কথাবার্তা',
+                'না জানলে স্বীকার করে',
+            ],
+            prompts: [
+                { label: 'লাবণ্য শূর কে?', q: 'লাবণ্য শূর কে?' },
+                { label: 'লাবণ্যের পড়াশোনা', q: 'লাবণ্য কী নিয়ে পড়াশোনা করে?' },
+                { label: 'লাবণ্যের CGPA কত?', q: 'লাবণ্যের CGPA কত?' },
+                { label: 'সব প্রজেক্টের তালিকা', q: 'লাবণ্যের কী কী প্রজেক্ট আছে?' },
+                { label: 'প্রিয় পানীয় কী?', q: 'লাবণ্যের প্রিয় পানীয় কী?' },
+                { label: 'তুমি কী করতে পারো?', q: 'তুমি কী করতে পারো?' },
+            ],
+            suggestions: [
+                { title: 'লাবণ্য সম্পর্কে', sub: 'পড়াশোনা, CGPA এবং পছন্দের বিষয়', q: 'লাবণ্য কী নিয়ে পড়াশোনা করে?' },
+                { title: 'রিসার্চ ও থিসিস', sub: 'BanglaVoice পেপার এবং BGLC-KG থিসিস', q: 'Tell me about her published paper and her thesis' },
+                { title: 'প্রজেক্ট তালিকা', sub: 'লাবণ্যের নথিভুক্ত সব প্রজেক্ট দেখো', q: 'লাবণ্যের কী কী প্রজেক্ট আছে?' },
+                { title: 'হ্যালো বলো', sub: 'সাধারণ শুভেচ্ছা অথবা লোলোর কাজ জানো', q: 'তুমি কী করতে পারো?' },
+            ],
+        },
+    };
 
     const thread = document.getElementById('thread');
     const chatScroll = document.getElementById('chat-scroll');
@@ -12,6 +106,9 @@
     const statusDot = document.getElementById('status-dot');
     const statusText = document.getElementById('status-text');
     const modelLabel = document.getElementById('model-label');
+    const promptList = document.getElementById('prompt-list');
+    const capabilityRow = document.getElementById('capability-row');
+    const suggestionGrid = document.getElementById('suggestion-grid');
 
     const sidebar = document.getElementById('sidebar');
     const sidebarBackdrop = document.getElementById('sidebar-backdrop');
@@ -27,8 +124,94 @@
     const cfg = window.LOLO_CONFIG || {};
     if (cfg.MODEL_LABEL) modelLabel.textContent = cfg.MODEL_LABEL;
 
+    let currentLang = localStorage.getItem(STORAGE_KEY_LANG) === 'bn' ? 'bn' : 'en';
+    let lastHealthState = 'checking';
     let messages = [];
     let busy = false;
+
+    function t(key) {
+        return I18N[currentLang][key];
+    }
+
+    function updateStatusText() {
+        if (lastHealthState === 'live') {
+            statusDot.className = 'status-dot online';
+            statusText.textContent = t('statusLive');
+        } else if (lastHealthState === 'rag') {
+            statusDot.className = 'status-dot rag';
+            statusText.textContent = t('statusRag');
+        } else if (lastHealthState === 'offline') {
+            statusDot.className = 'status-dot offline';
+            statusText.textContent = t('statusOffline');
+        } else {
+            statusDot.className = 'status-dot';
+            statusText.textContent = t('statusChecking');
+        }
+    }
+
+    function applyLanguage(lang) {
+        currentLang = lang === 'bn' ? 'bn' : 'en';
+        localStorage.setItem(STORAGE_KEY_LANG, currentLang);
+        document.documentElement.lang = currentLang;
+
+        document.querySelectorAll('.lang-btn').forEach((btn) => {
+            btn.classList.toggle('active', btn.getAttribute('data-lang') === currentLang);
+        });
+
+        document.querySelectorAll('[data-i18n]').forEach((el) => {
+            const key = el.getAttribute('data-i18n');
+            if (key && I18N[currentLang][key] !== undefined) {
+                el.textContent = I18N[currentLang][key];
+            }
+        });
+
+        chatInput.placeholder = t('placeholder');
+
+        // Rebuild capability pills
+        capabilityRow.innerHTML = '';
+        I18N[currentLang].capabilities.forEach((label) => {
+            const pill = document.createElement('span');
+            pill.className = 'cap-pill';
+            pill.textContent = label;
+            capabilityRow.appendChild(pill);
+        });
+
+        // Rebuild sidebar prompts
+        promptList.innerHTML = '';
+        I18N[currentLang].prompts.forEach((item) => {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'prompt-item';
+            btn.textContent = item.label;
+            btn.addEventListener('click', () => sendMessage(item.q));
+            promptList.appendChild(btn);
+        });
+
+        // Rebuild welcome suggestion cards
+        suggestionGrid.innerHTML = '';
+        I18N[currentLang].suggestions.forEach((item) => {
+            const card = document.createElement('button');
+            card.type = 'button';
+            card.className = 'suggestion-card';
+            const strong = document.createElement('strong');
+            strong.textContent = item.title;
+            const span = document.createElement('span');
+            span.textContent = item.sub;
+            card.appendChild(strong);
+            card.appendChild(span);
+            card.addEventListener('click', () => sendMessage(item.q));
+            suggestionGrid.appendChild(card);
+        });
+
+        // Update existing Copy button labels
+        document.querySelectorAll('.copy-btn').forEach((btn) => {
+            if (btn.textContent !== I18N.en.copied && btn.textContent !== I18N.bn.copied) {
+                btn.textContent = t('copy');
+            }
+        });
+
+        updateStatusText();
+    }
 
     function getApiBase() {
         const stored = localStorage.getItem(STORAGE_KEY_API);
@@ -112,11 +295,11 @@
             const copyBtn = document.createElement('button');
             copyBtn.type = 'button';
             copyBtn.className = 'copy-btn';
-            copyBtn.textContent = 'Copy';
+            copyBtn.textContent = t('copy');
             copyBtn.addEventListener('click', () => {
                 navigator.clipboard?.writeText(msg.content).then(() => {
-                    copyBtn.textContent = 'Copied';
-                    setTimeout(() => { copyBtn.textContent = 'Copy'; }, 1400);
+                    copyBtn.textContent = t('copied');
+                    setTimeout(() => { copyBtn.textContent = t('copy'); }, 1400);
                 }).catch(() => {});
             });
             meta.appendChild(copyBtn);
@@ -169,23 +352,21 @@
     }
 
     async function checkHealth() {
-        statusDot.className = 'status-dot';
-        statusText.textContent = 'Checking backend...';
+        lastHealthState = 'checking';
+        updateStatusText();
         try {
             const res = await fetch(apiEndpoint('/health'), { method: 'GET' });
             if (!res.ok) throw new Error('Health check failed');
             const data = await res.json();
             if (data.mode === 'hybrid_sillyrag_transformer' || data.mode === 'live_transformer') {
-                statusDot.className = 'status-dot online';
-                statusText.textContent = 'Live: SillyLM + SillyRAG';
+                lastHealthState = 'live';
             } else {
-                statusDot.className = 'status-dot rag';
-                statusText.textContent = 'Preview: SillyRAG mode';
+                lastHealthState = 'rag';
             }
         } catch (_) {
-            statusDot.className = 'status-dot offline';
-            statusText.textContent = 'Backend unreachable';
+            lastHealthState = 'offline';
         }
+        updateStatusText();
     }
 
     async function sendMessage(overrideText) {
@@ -219,7 +400,7 @@
             }
 
             const data = await res.json();
-            const replyText = data?.choices?.[0]?.message?.content || 'No response received from backend.';
+            const replyText = data?.choices?.[0]?.message?.content || 'No response received.';
             const assistantMsg = {
                 role: 'assistant',
                 content: replyText,
@@ -229,12 +410,11 @@
             messages.push(assistantMsg);
             appendMessageDom(assistantMsg);
             saveHistory();
-        } catch (err) {
+        } catch (_) {
             removeTyping();
-            const base = getApiBase() || window.location.origin;
             const errMsg = {
                 role: 'assistant',
-                content: `Could not reach backend at \`${base}/api/chat\`. Start \`python scripts/serve.py\` locally or configure your Hugging Face Space URL in Endpoint settings.`,
+                content: t('errReach'),
                 sources: [],
             };
             messages.push(errMsg);
@@ -257,6 +437,10 @@
         sidebarBackdrop.classList.remove('open');
     }
 
+    document.querySelectorAll('.lang-btn').forEach((btn) => {
+        btn.addEventListener('click', () => applyLanguage(btn.getAttribute('data-lang')));
+    });
+
     chatInput.addEventListener('input', autoResize);
     chatInput.addEventListener('keydown', (e) => {
         if (e.key === 'Enter' && !e.shiftKey) {
@@ -268,13 +452,6 @@
     sendBtn.addEventListener('click', () => sendMessage());
     newChatBtn.addEventListener('click', resetChat);
     clearBtn.addEventListener('click', resetChat);
-
-    document.querySelectorAll('[data-prompt]').forEach((btn) => {
-        btn.addEventListener('click', () => {
-            const p = btn.getAttribute('data-prompt');
-            if (p) sendMessage(p);
-        });
-    });
 
     menuBtn.addEventListener('click', () => {
         sidebar.classList.toggle('open');
@@ -302,6 +479,7 @@
         checkHealth();
     });
 
+    applyLanguage(currentLang);
     loadHistory();
     checkHealth();
 })();
