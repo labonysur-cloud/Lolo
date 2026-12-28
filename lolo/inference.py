@@ -786,7 +786,7 @@ class LoloEngine:
         question: str,
         history: Optional[List[Dict[str, str]]] = None,
         max_new_tokens: int = 220,
-        temperature: float = 0.45,
+        temperature: float = 0.2,
     ) -> LoloReply:
         q_raw = question.strip()
         lang = detect_language(q_raw)
@@ -844,11 +844,50 @@ class LoloEngine:
         if res.route == "compound" and res.extractive_answer:
             return LoloReply(res.extractive_answer, "retrieval fallback", res.sources, res.route, lang, self.mode)
 
-        # 5. Live SillyLM generation when trained weights are loaded
+        # 4b. High-accuracy grounding for known project, research, and profile docs:
+        #     An 11M model can scramble short keyword queries like "kotha compiler"
+        #     if unrelated lower-ranked docs (e.g. fav_food) enter its context window.
+        #     So for verified KB hits, return the accurate doc text with varied natural framing!
+        top_id = res.doc_ids[0]
+        verified_prefixes = ("proj_", "paper_", "thesis_", "research_")
+        verified_exact = {"education", "contact", "skills_certs", "labony_profile", "fav_food", "fav_colors_flowers", "lolo_identity"}
+        if top_id.startswith(verified_prefixes) or top_id in verified_exact:
+            doc = self.rag.docs.get(top_id)
+            if doc and doc.get("text"):
+                script = _reply_script(q_raw)
+                intros_en = [
+                    "",
+                    "Sure, here is what I know: ",
+                    "Here are the details: ",
+                    "Good question! ",
+                ]
+                intros_bn = [
+                    "",
+                    "এই নাও, যা জানি বলছি: ",
+                    "ভালো প্রশ্ন করেছো! ",
+                ]
+                intros_banglish = [
+                    "",
+                    "Sure, details gulo holo: ",
+                    "Bhalo question! ",
+                ]
+                intro_pool = intros_en if script == "en" else (intros_bn if script == "bn" else intros_banglish)
+                intro = _pick_fresh(intro_pool, history)
+                return LoloReply(
+                    f"{intro}{doc['text']}",
+                    "verified KB",
+                    res.sources[:1],
+                    res.route,
+                    lang,
+                    self.mode,
+                )
+
+        # 5. Live SillyLM generation for open-ended queries (top-1 clean context ONLY)
         if self.model is not None and self.tokenizer is not None:
             sys_prompt = DEFAULT_SYSTEM_PROMPT
-            if res.context:
-                sys_prompt += f"\nUse these verified facts to answer accurately:\n{res.context}"
+            top_doc = self.rag.docs.get(top_id)
+            if top_doc and top_doc.get("text"):
+                sys_prompt += f"\nUse this verified fact to answer accurately:\n[{top_doc.get('title', top_id)}] {top_doc['text']}"
             convo: List[Dict[str, str]] = [{"role": "system", "content": sys_prompt}]
             if history:
                 for m in history[-4:]:
@@ -866,12 +905,12 @@ class LoloEngine:
                 max_new_tokens=max_new_tokens,
                 temperature=temperature,
                 top_k=40,
-                top_p=0.92,
+                top_p=0.9,
                 repetition_penalty=1.15,
                 device=self.device,
             )
             if reply and len(reply.strip()) >= 4:
-                return LoloReply(reply.strip(), "SillyLM", res.sources, res.route, lang, self.mode)
+                return LoloReply(reply.strip(), "SillyLM", res.sources[:1], res.route, lang, self.mode)
 
         # 6. Extractive RAG fallback (when torch/weights aren't loaded yet)
         return LoloReply(
