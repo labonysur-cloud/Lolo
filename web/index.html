@@ -35,21 +35,6 @@
             </div>
 
             <div class="sidebar-spacer"></div>
-
-            <div class="sidebar-note" data-i18n="sidebarNote">
-                Lolo only knows about Labony Sur and basic greetings. If she does not know something, she will tell you honestly.
-            </div>
-
-            <div class="status-panel">
-                <div class="status-row">
-                    <span id="status-dot" class="status-dot"></span>
-                    <span id="status-text">Checking backend...</span>
-                </div>
-                <div class="sidebar-actions">
-                    <button id="settings-btn" class="icon-action-btn" type="button" data-i18n="endpoint">Endpoint</button>
-                    <button id="clear-btn" class="icon-action-btn" type="button" data-i18n="clear">Clear</button>
-                </div>
-            </div>
         </aside>
 
         <main class="chat-main">
@@ -58,10 +43,6 @@
                     <button id="menu-btn" class="menu-btn" type="button" aria-label="Toggle sidebar">
                         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
                     </button>
-                    <div class="model-pill">
-                        <span class="accent-dot"></span>
-                        <span id="model-label">SillyLM + SillyRAG v1.0</span>
-                    </div>
                 </div>
                 <div class="topbar-right">
                     <button id="theme-toggle-btn" class="theme-toggle-btn" type="button" aria-label="Toggle dark or light mode" title="Toggle theme">
@@ -100,25 +81,6 @@
                 <div class="composer-hint" data-i18n="composerHint">made by Labony Sur</div>
             </footer>
         </main>
-    </div>
-
-    <!-- Backend endpoint modal -->
-    <div id="settings-modal" class="modal-backdrop hidden">
-        <div class="modal-card">
-            <div class="modal-header">
-                <h2 data-i18n="modalTitle">Backend Endpoint</h2>
-                <button id="close-modal-btn" class="close-modal-btn" type="button" aria-label="Close">&times;</button>
-            </div>
-            <p class="modal-desc" data-i18n="modalDesc">
-                Leave blank for same-origin local serving (scripts/serve.py), or paste your deployed Hugging Face Space URL.
-            </p>
-            <label class="field-label" for="api-url-input" data-i18n="apiLabel">API Base URL</label>
-            <input id="api-url-input" class="field-input" type="url" placeholder="https://username-sillylm-api.hf.space">
-            <div class="modal-actions">
-                <button id="reset-url-btn" class="btn-secondary" type="button" data-i18n="useDefault">Use Default</button>
-                <button id="save-url-btn" class="btn-primary" type="button" data-i18n="saveCheck">Save &amp; Check</button>
-            </div>
-        </div>
     </div>
 
     <script src="config.js"></script>

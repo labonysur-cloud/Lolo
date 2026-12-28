@@ -103,10 +103,6 @@
     const chatInput = document.getElementById('chat-input');
     const sendBtn = document.getElementById('send-btn');
     const newChatBtn = document.getElementById('new-chat-btn');
-    const clearBtn = document.getElementById('clear-btn');
-    const statusDot = document.getElementById('status-dot');
-    const statusText = document.getElementById('status-text');
-    const modelLabel = document.getElementById('model-label');
     const promptList = document.getElementById('prompt-list');
     const capabilityRow = document.getElementById('capability-row');
     const suggestionGrid = document.getElementById('suggestion-grid');
@@ -115,20 +111,12 @@
     const sidebarBackdrop = document.getElementById('sidebar-backdrop');
     const menuBtn = document.getElementById('menu-btn');
 
-    const settingsBtn = document.getElementById('settings-btn');
     const themeToggleBtn = document.getElementById('theme-toggle-btn');
-    const settingsModal = document.getElementById('settings-modal');
-    const closeModalBtn = document.getElementById('close-modal-btn');
-    const apiUrlInput = document.getElementById('api-url-input');
-    const saveUrlBtn = document.getElementById('save-url-btn');
-    const resetUrlBtn = document.getElementById('reset-url-btn');
 
     const cfg = window.LOLO_CONFIG || {};
-    if (cfg.MODEL_LABEL) modelLabel.textContent = cfg.MODEL_LABEL;
 
     let currentLang = localStorage.getItem(STORAGE_KEY_LANG) === 'bn' ? 'bn' : 'en';
     let currentTheme = localStorage.getItem(STORAGE_KEY_THEME) === 'light' ? 'light' : 'dark';
-    let lastHealthState = 'checking';
     let messages = [];
     let busy = false;
 
@@ -142,21 +130,7 @@
         return I18N[currentLang][key];
     }
 
-    function updateStatusText() {
-        if (lastHealthState === 'live') {
-            statusDot.className = 'status-dot online';
-            statusText.textContent = t('statusLive');
-        } else if (lastHealthState === 'rag') {
-            statusDot.className = 'status-dot rag';
-            statusText.textContent = t('statusRag');
-        } else if (lastHealthState === 'offline') {
-            statusDot.className = 'status-dot offline';
-            statusText.textContent = t('statusOffline');
-        } else {
-            statusDot.className = 'status-dot';
-            statusText.textContent = t('statusChecking');
-        }
-    }
+    function updateStatusText() {}
 
     function applyLanguage(lang) {
         currentLang = lang === 'bn' ? 'bn' : 'en';
@@ -367,21 +341,7 @@
     }
 
     async function checkHealth() {
-        lastHealthState = 'checking';
-        updateStatusText();
-        try {
-            const res = await fetch(apiEndpoint('/health'), { method: 'GET' });
-            if (!res.ok) throw new Error('Health check failed');
-            const data = await res.json();
-            if (data.mode === 'hybrid_sillyrag_transformer' || data.mode === 'live_transformer') {
-                lastHealthState = 'live';
-            } else {
-                lastHealthState = 'rag';
-            }
-        } catch (_) {
-            lastHealthState = 'offline';
-        }
-        updateStatusText();
+        // Backend health badge removed for a cleaner minimal UI.
     }
 
     async function sendMessage(overrideText) {
@@ -472,7 +432,6 @@
 
     sendBtn.addEventListener('click', () => sendMessage());
     newChatBtn.addEventListener('click', resetChat);
-    clearBtn.addEventListener('click', resetChat);
 
     menuBtn.addEventListener('click', () => {
         sidebar.classList.toggle('open');
@@ -480,28 +439,7 @@
     });
     sidebarBackdrop.addEventListener('click', closeSidebar);
 
-    settingsBtn.addEventListener('click', () => {
-        apiUrlInput.value = getApiBase();
-        settingsModal.classList.remove('hidden');
-    });
-    closeModalBtn.addEventListener('click', () => settingsModal.classList.add('hidden'));
-    settingsModal.addEventListener('click', (e) => {
-        if (e.target === settingsModal) settingsModal.classList.add('hidden');
-    });
-    saveUrlBtn.addEventListener('click', () => {
-        localStorage.setItem(STORAGE_KEY_API, apiUrlInput.value.trim());
-        settingsModal.classList.add('hidden');
-        checkHealth();
-    });
-    resetUrlBtn.addEventListener('click', () => {
-        localStorage.removeItem(STORAGE_KEY_API);
-        apiUrlInput.value = cfg.API_BASE_URL || '';
-        settingsModal.classList.add('hidden');
-        checkHealth();
-    });
-
     applyTheme(currentTheme);
     applyLanguage(currentLang);
     loadHistory();
-    checkHealth();
 })();
