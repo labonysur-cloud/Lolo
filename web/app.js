@@ -723,7 +723,12 @@
         openAboutLink.addEventListener('click', () => setView('about'));
     }
 
-    chatInput.addEventListener('input', autoResize);
+    chatInput.addEventListener('input', () => {
+        autoResize();
+        if (chatInput.value.trim().length > 0 && currentView === 'chat') {
+            window.setLoloMood?.('curious', 1200);
+        }
+    });
     chatInput.addEventListener('keydown', (e) => {
         if (e.key === 'Enter' && !e.shiftKey) {
             e.preventDefault();
