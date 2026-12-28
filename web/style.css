@@ -963,10 +963,28 @@ button, input, textarea {
 
 .about-hero {
     display: flex;
-    flex-direction: column;
-    gap: 16px;
+    align-items: center;
+    justify-content: space-between;
+    gap: 28px;
     padding-bottom: 28px;
     border-bottom: 1px solid var(--border);
+}
+
+.about-hero-copy {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.about-hero-mascot {
+    width: 176px;
+    height: 176px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
 }
 
 .about-kicker {
@@ -1295,6 +1313,17 @@ button, input, textarea {
 
     .about-view {
         padding: 24px 16px 48px;
+    }
+
+    .about-hero {
+        flex-direction: column-reverse;
+        align-items: flex-start;
+        gap: 16px;
+    }
+
+    .about-hero-mascot {
+        width: 136px;
+        height: 136px;
     }
 
     .about-hero h1 {

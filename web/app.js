@@ -301,6 +301,22 @@
             .replace(/'/g, '&#39;');
     }
 
+    function syncHeroMascotSlot() {
+        const mascot = document.getElementById('lolo-3d-hero');
+        if (!mascot) return;
+        if (currentView === 'about') {
+            const aboutSlot = document.getElementById('about-hero-mascot');
+            if (aboutSlot && mascot.parentElement !== aboutSlot) {
+                aboutSlot.appendChild(mascot);
+            }
+        } else {
+            const welcomeKaomoji = welcomeState?.querySelector('.welcome-kaomoji');
+            if (welcomeState && mascot.parentElement !== welcomeState) {
+                welcomeState.insertBefore(mascot, welcomeKaomoji || welcomeState.firstChild);
+            }
+        }
+    }
+
     function setView(view) {
         currentView = view === 'about' ? 'about' : 'chat';
         const isAbout = currentView === 'about';
@@ -314,6 +330,7 @@
         chatScroll.classList.toggle('hidden', isAbout);
         composerWrap.classList.toggle('hidden', isAbout);
         aboutView.classList.toggle('hidden', !isAbout);
+        syncHeroMascotSlot();
 
         if (isAbout) {
             aboutView.scrollTop = 0;
@@ -322,6 +339,13 @@
     }
 
     function renderAboutPage() {
+        // Rescue the live 3D mascot before replacing aboutView.innerHTML
+        const mascot = document.getElementById('lolo-3d-hero');
+        if (mascot && aboutView.contains(mascot) && welcomeState) {
+            const welcomeKaomoji = welcomeState.querySelector('.welcome-kaomoji');
+            welcomeState.insertBefore(mascot, welcomeKaomoji || welcomeState.firstChild);
+        }
+
         const a = I18N[currentLang].about;
         const specRows = (rows) => rows.map(([k, v]) =>
             `<div class="spec-row"><span>${escapeHtml(k)}</span><code>${escapeHtml(v)}</code></div>`
@@ -330,15 +354,18 @@
         aboutView.innerHTML = `
             <div class="about-inner">
                 <section class="about-hero">
-                    <div class="about-kicker">${escapeHtml(a.kicker)}</div>
-                    <h1>${escapeHtml(a.title)}</h1>
-                    <p class="about-lead">${escapeHtml(a.lead)}</p>
-                    <div class="about-actions">
-                        <button type="button" class="about-btn primary" id="about-start-chat">${escapeHtml(a.ctaChat)}</button>
-                        <a class="about-btn" href="https://github.com/labonysur-cloud/Lolo" target="_blank" rel="noopener noreferrer">${escapeHtml(a.ctaGithub)}</a>
-                        <a class="about-btn" href="https://huggingface.co/Labony/Lolo" target="_blank" rel="noopener noreferrer">${escapeHtml(a.ctaHf)}</a>
-                        <a class="about-btn" href="https://labony-sur.vercel.app" target="_blank" rel="noopener noreferrer">${escapeHtml(a.ctaPortfolio)}</a>
+                    <div class="about-hero-copy">
+                        <div class="about-kicker">${escapeHtml(a.kicker)}</div>
+                        <h1>${escapeHtml(a.title)}</h1>
+                        <p class="about-lead">${escapeHtml(a.lead)}</p>
+                        <div class="about-actions">
+                            <button type="button" class="about-btn primary" id="about-start-chat">${escapeHtml(a.ctaChat)}</button>
+                            <a class="about-btn" href="https://github.com/labonysur-cloud/Lolo" target="_blank" rel="noopener noreferrer">${escapeHtml(a.ctaGithub)}</a>
+                            <a class="about-btn" href="https://huggingface.co/Labony/Lolo" target="_blank" rel="noopener noreferrer">${escapeHtml(a.ctaHf)}</a>
+                            <a class="about-btn" href="https://labony-sur.vercel.app" target="_blank" rel="noopener noreferrer">${escapeHtml(a.ctaPortfolio)}</a>
+                        </div>
                     </div>
+                    <div id="about-hero-mascot" class="about-hero-mascot"></div>
                 </section>
 
                 <section class="about-section">
@@ -440,6 +467,8 @@
             setView('chat');
             chatInput.focus();
         });
+
+        syncHeroMascotSlot();
     }
 
     function applyLanguage(lang) {
