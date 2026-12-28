@@ -260,6 +260,65 @@ def _personal_savage_reply(question: str) -> Optional[LoloReply]:
     return None
 
 
+def _gender_reply(question: str) -> Optional[LoloReply]:
+    """Answer gender questions about Labony naturally matching the user's wording/language."""
+    raw = question.lower().strip()
+    compact = re.sub(r"\s+", " ", raw)
+    # Match slash forms like F/M, M/F, G/B, B/G
+    slash_match = re.search(r"\b(f\s*/\s*m|m\s*/\s*f|g\s*/\s*b|b\s*/\s*g|f\s+or\s+m|m\s+or\s+f)\b", compact)
+    has_bn_gender = any(
+        k in compact
+        for k in ("ছেলে নাকি মেয়ে", "মেয়ে নাকি ছেলে", "ছেলে না মেয়ে", "মেয়ে না ছেলে", "ছেলে", "মেয়ে", "মেয়ে", "নারী", "পুরুষ", "জেন্ডার")
+    )
+    has_banglish_gender = any(
+        k in compact
+        for k in ("chele naki meye", "meye naki chele", "chele na meye", "meye na chele", "chele", "meye")
+    )
+    has_en_gender = bool(
+        re.search(r"\b(gender|male|female|girl|boy|woman|man)\b", compact)
+    )
+
+    if not (slash_match or has_bn_gender or has_banglish_gender or has_en_gender):
+        return None
+
+    # Avoid false positives on unrelated questions like "human" or "company"
+    if has_en_gender and not slash_match and not has_bn_gender and not has_banglish_gender:
+        # Ensure it's really about gender/boy/girl/male/female/woman/man
+        if not re.search(r"\b(gender|male|female|girl|boy|woman|man|she|her|labony|labonno|sur)\b", compact):
+            return None
+
+    script = _reply_script(question)
+    lang = "en" if script == "en" else "bn"
+    src = [{"id": "labony_profile", "title": "Labony Sur Profile", "score": 1.0}]
+
+    if re.search(r"[\u0980-\u09FF]", compact) and has_bn_gender:
+        if "নারী" in compact or "পুরুষ" in compact:
+            ans = "লাবণ্য একজন নারী (｡•ᴗ•｡)"
+        else:
+            ans = "লাবণ্য একজন মেয়ে (｡•ᴗ•｡)"
+        return LoloReply(ans, "verified profile KB", src, "verified_fact", "bn", "conversation")
+
+    if has_banglish_gender:
+        return LoloReply("Labony ekjon meye (｡•ᴗ•｡)", "verified profile KB", src, "verified_fact", "bn", "conversation")
+
+    if slash_match:
+        tok = slash_match.group(1)
+        if "g" in tok or "b" in tok:
+            return LoloReply("G (girl) (｡•ᴗ•｡)", "verified profile KB", src, "verified_fact", lang, "conversation")
+        return LoloReply("F (female) (｡•ᴗ•｡)", "verified profile KB", src, "verified_fact", lang, "conversation")
+
+    if re.search(r"\b(woman|man)\b", compact):
+        return LoloReply("Labony is a woman (｡•ᴗ•｡)", "verified profile KB", src, "verified_fact", lang, "conversation")
+
+    if re.search(r"\b(girl|boy)\b", compact):
+        return LoloReply("Labony is a girl (｡•ᴗ•｡)", "verified profile KB", src, "verified_fact", lang, "conversation")
+
+    if re.search(r"\b(female|male|gender)\b", compact):
+        return LoloReply("Labony is female (｡•ᴗ•｡)", "verified profile KB", src, "verified_fact", lang, "conversation")
+
+    return None
+
+
 def _is_doi_question(q: str) -> bool:
     ql = q.lower()
     return "doi" in ql and "banglavoice" in ql
@@ -455,6 +514,10 @@ class LoloEngine:
             )
             src = [{"id": "proj_other_web", "title": "Documented Projects KB", "score": 1.0}]
             return LoloReply(header + bullets, "verified project KB", src, "verified_fact", lang, self.mode)
+
+        gender = _gender_reply(question)
+        if gender is not None:
+            return LoloReply(gender.answer, gender.source_label, gender.sources, gender.route, gender.language, self.mode)
 
         if _is_about_labony_query(question):
             ans = (
