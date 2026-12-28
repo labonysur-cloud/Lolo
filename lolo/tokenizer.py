@@ -29,7 +29,7 @@ from .config import SPECIAL_TOKENS
 # Regex pre-tokenizer: splits contractions, words (including Unicode/Bangla letters),
 # digits, punctuation, and whitespace cleanly.
 PRETOKEN_PATTERN = re.compile(
-    r"""'s|'t|'re|'ve|'m|'ll|'d| ?[^\W\d_]+| ?\d+| ?[^\s\w]+|\s+(?!\S)|\s+""",
+    r"""'s|'t|'re|'ve|'m|'ll|'d| ?[^\W\d_]+| ?\d+| ?(?:[^\s\w]|_)+|\s+(?!\S)|\s+""",
     re.UNICODE,
 )
 
@@ -72,6 +72,7 @@ class LoloTokenizer:
 
         # Maps merged pair (a, b) -> new token id
         self.merges: Dict[Tuple[int, int], int] = {}
+        self._cache: Dict[str, List[int]] = {}
         # Maps token id -> raw bytes (for decoding)
         self.vocab: Dict[int, bytes] = {
             self.byte_offset + b: bytes([b]) for b in range(256)
@@ -145,6 +146,7 @@ class LoloTokenizer:
             print(f"[Tokenizer] {len(word_freqs):,} unique chunks. Learning up to {num_merges:,} merges...")
 
         self.merges = {}
+        self._cache = {}
         self.vocab = {self.byte_offset + b: bytes([b]) for b in range(256)}
 
         for step in range(num_merges):
@@ -185,6 +187,9 @@ class LoloTokenizer:
     def _encode_chunk(self, text: str) -> List[int]:
         if not text:
             return []
+        hit = self._cache.get(text)
+        if hit is not None:
+            return hit
         ids = [b + self.byte_offset for b in text.encode("utf-8")]
         if not self.merges:
             return ids
@@ -202,6 +207,8 @@ class LoloTokenizer:
             if best_pair is None:
                 break
             ids = list(_merge_pair_in_word(tuple(ids), best_pair, self.merges[best_pair]))
+        if len(self._cache) < 500_000:
+            self._cache[text] = ids
         return ids
 
     def encode(self, text: str, allow_special: bool = True) -> List[int]:

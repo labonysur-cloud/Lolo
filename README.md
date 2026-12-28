@@ -10,7 +10,7 @@ Lolo is a lightweight conversational AI project built from scratch by Labony Sur
 - **SillyLM**: Randomly initialized decoder-only Transformer (`lolo/model.py`) with a custom pure-Python Byte-Level BPE tokenizer (`lolo/tokenizer.py`).
 - **SillyRAG v1.0**: Pretrained-model-free hybrid sparse and graph-augmented retrieval pipeline (`lolo/sillyrag/`).
 
-> **Project Status**: Architecture, tokenizer, training scripts, SillyRAG v1.0 retrieval engine, local ablation benchmark, Docker backend, and standalone web interface are implemented and locally verified. Final trained Kaggle GPU checkpoints and Hugging Face deployment are pending completion of the active Kaggle training run.
+> **Project Status**: Architecture, custom tokenizer, SillyRAG v1.0, standalone bilingual inference engine (`lolo/inference.py`), Kaggle Tesla T4 training (`12,000` pretraining steps, `8` SFT epochs), `12/12` bilingual regression tests, `float16` export (`21.01 MB`, `56` verified tensors), Docker backend, and standalone web interface are complete and verified. Hugging Face Model Hub / Spaces hosting and Cloudflare deployment are the next steps.
 
 ---
 
@@ -63,7 +63,7 @@ Parameter counts below are computed by `LoloConfig.estimate_params()` and match 
 | Preset | `vocab_size` | `block_size` | `n_layer` | `n_head` | `n_kv_head` | `n_embd` | `ffn_hidden_dim` | Parameters |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | `toy` | 1024 | 128 | 4 | 4 | 2 | 128 | 384 | 918,656 |
-| `mini` | 4096 | 256 | 6 | 6 | 2 | 384 | 1024 | 11,015,040 |
+| `mini` | 4096 | 512 | 6 | 6 | 2 | 384 | 1024 | 11,015,040 |
 | `small` | 8192 | 512 | 8 | 8 | 4 | 512 | 1408 | 27,795,968 |
 
 ### Key Implementation Details
@@ -120,18 +120,18 @@ This implementation adapts selected concepts without reproducing the pretrained 
 
 Evaluated locally on a custom 40-query portfolio test set (`data/eval_queries.jsonl`: 39 retrieval queries spanning direct English, paraphrases, Banglish, Bangla, relational, and compound queries, plus 1 sensitive-query guard check). Metrics follow standard IR definitions inspired by MIRAGE, but this is a custom portfolio benchmark and **not** a reproduction of the official MIRAGE Wikipedia benchmark.
 
-Knowledge base size: `22` documents, `62` hierarchical chunks, `34` triplets.
+Knowledge base size: `22` documents, `73` hierarchical chunks, `34` triplets.
 
 | Experiment | Recall@3 | Precision@3 | Recall@5 | Precision@5 | MRR@10 | nDCG@10 | Latency (ms) |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| BM25 (Fixed/Section) | 0.949 | 0.342 | 0.987 | 0.215 | 0.941 | 0.947 | 0.017 |
-| TF-IDF (Fixed/Section) | 0.949 | 0.342 | 0.987 | 0.215 | 0.928 | 0.937 | 0.031 |
-| RRF Hybrid (Section) | 0.949 | 0.342 | 0.987 | 0.215 | 0.928 | 0.941 | 0.319 |
-| Hierarchical + Entropy RRF | 0.974 | 0.350 | 0.987 | 0.215 | 0.910 | 0.928 | 0.963 |
-| Hier + Graph RRF + Triplets | 0.897 | 0.325 | 0.987 | 0.215 | 0.767 | 0.823 | 1.102 |
-| **Full Adaptive SillyRAG** | **1.000** | **0.367** | **1.000** | **0.221** | 0.850 | 0.891 | 1.410 |
+| BM25 (Fixed/Section) | 0.949 | 0.342 | 0.987 | 0.215 | 0.941 | 0.947 | 0.016 |
+| TF-IDF (Fixed/Section) | 0.949 | 0.342 | 0.987 | 0.215 | 0.928 | 0.937 | 0.032 |
+| RRF Hybrid (Section) | 0.949 | 0.342 | 0.987 | 0.215 | 0.928 | 0.941 | 0.327 |
+| Hierarchical + Entropy RRF | 0.974 | 0.350 | 0.987 | 0.215 | 0.906 | 0.925 | 1.014 |
+| Hier + Graph RRF + Triplets | 0.974 | 0.350 | 0.987 | 0.215 | 0.902 | 0.920 | 1.209 |
+| **Full Adaptive SillyRAG** | **1.000** | **0.367** | **1.000** | **0.221** | **0.936** | **0.949** | **1.375** |
 
-**Interpretation**: Full Adaptive SillyRAG achieves the highest Recall@3 (`1.000`), Precision@3 (`0.367`), Recall@5 (`1.000`), and Precision@5 (`0.221`) at `1.41 ms/query` on CPU. Plain BM25 retains higher MRR@10 (`0.941` vs `0.850`) because 1-hop graph expansion occasionally swaps closely ranked top-2 documents. Expanding the evaluation set with larger hard-negative pools and independently authored held-out queries is planned as future work.
+**Interpretation**: Full Adaptive SillyRAG achieves the highest Recall@3 (`1.000`), Precision@3 (`0.367`), Recall@5 (`1.000`), Precision@5 (`0.221`), and nDCG@10 (`0.949`) at `1.375 ms/query` on CPU, while plain BM25 edges slightly ahead on MRR@10 (`0.941` vs `0.936`). Expanding the evaluation set with larger hard-negative pools and independently authored held-out queries is planned as future work.
 
 ---
 
@@ -145,6 +145,7 @@ Lolo/
 │   ├── model.py              # Decoder-only Transformer (RMSNorm, RoPE, GQA, SwiGLU)
 │   ├── dataset.py            # PretrainDataset and ChatSFTDataset (safe truncation)
 │   ├── generate.py           # KV-cached streaming text generation
+│   ├── inference.py          # Standalone LoloEngine (bilingual KB + SillyRAG + SillyLM)
 │   ├── export.py             # float16 binary + manifest exporter
 │   └── sillyrag/
 │       ├── chunking.py       # Hierarchical Section -> Paragraph -> Sentence chunker
@@ -197,6 +198,21 @@ python scripts/serve.py --port 8000
 Open `http://localhost:8000` in a browser. When trained checkpoints are not yet present in `artifacts/`, `scripts/serve.py` runs in `sillyrag_preview` mode using grounded extractive answers. After placing `lolo_sft_ckpt.pt` and `tokenizer.json` in `artifacts/`, it automatically switches to `hybrid_sillyrag_transformer` mode.
 
 ---
+
+## Verified Kaggle Training Results (`mini` preset)
+
+Trained from random initialization on a single Kaggle `Tesla T4` GPU (`PyTorch 2.11.0+cu130`) with zero pretrained weights or APIs:
+
+| Metric | Verified Value |
+| --- | --- |
+| Trained config (`manifest.json`) | `vocab_size=4096`, `block_size=512`, `n_layer=6`, `n_head=6`, `n_kv_head=2`, `n_embd=384`, `ffn_hidden_dim=1024`, `tie_weights=true` |
+| Parameters | `11,015,040` |
+| Tokenizer | Byte-Level BPE (`4,096` vocab, `3,832` merges, EN + Bangla + emoji round-trip verified) |
+| Stage 1 Pretraining | `21,605,353` train tokens, `1,127,299` unseen val tokens, `12,000` steps (`~74 min`), `0.350 s/step`, peak VRAM `5.68 GB` |
+| Stage 1 Loss | Train `8.3501 -> 1.4515`, Unseen Val `2.6136 -> 1.5576` (best saved at step 12,000) |
+| Stage 2 SFT | `8,146` train / `200` val samples, `8` epochs (`val_loss` best `3.0464` at epoch 5; saved checkpoint `personal_loss=0.0403` at epoch 8) |
+| Export | `lolo_float16.bin` (`21.01 MB`, `56` verified tensors), `lolo_sft_ckpt.pt` (`44.08 MB`), `lolo_final_bundle.zip` (`102.23 MB`) |
+| Bilingual Regression Tests | `12/12` passed across English, Banglish, and Bangla (favorite drink, education, CGPA, and 14 documented projects) |
 
 ## Free Hosting Plan (Zero Paid APIs)
 

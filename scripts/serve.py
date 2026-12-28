@@ -22,23 +22,11 @@ KB_PATH = ROOT / "data" / "knowledge_base.jsonl"
 TRIPLETS_PATH = ROOT / "data" / "triplets.jsonl"
 sys.path.insert(0, str(ROOT))
 
-from lolo.sillyrag import SillyRAG
-
-try:
-    import torch
-    from lolo.config import LoloConfig
-    from lolo.generate import DEFAULT_SYSTEM_PROMPT, generate_reply
-    from lolo.model import LoloTransformer
-    from lolo.tokenizer import LoloTokenizer
-
-    TORCH_AVAILABLE = True
-except ImportError:
-    TORCH_AVAILABLE = False
-    DEFAULT_SYSTEM_PROMPT = "You are Lolo, Labony Sur's playful, loyal mini AI assistant built from scratch."
+from lolo.inference import LoloEngine
 
 
 class LoloBackend:
-    """Hybrid Lolo backend: SillyRAG v1.0 (UMG+RRF+Graph+Triplets) + Mini-LLM Transformer."""
+    """Thin adapter around LoloEngine for the HTTP API server."""
 
     def __init__(
         self,
@@ -47,38 +35,18 @@ class LoloBackend:
         kb_path: Path = KB_PATH,
         triplets_path: Path = TRIPLETS_PATH,
     ) -> None:
-        self.model = None
-        self.tokenizer = None
-        self.device = None
-        self.rag = SillyRAG()
-        if kb_path.exists():
-            self.rag.load(kb_path, triplets_path if triplets_path.exists() else None)
-            print(
-                f"[SillyRAG] Indexed {len(self.rag.docs)} docs | "
-                f"{len(self.rag.chunks)} hierarchical chunks | "
-                f"{len(self.rag.graph.triplets)} triplets"
-            )
-        self.mode = "sillyrag_preview"
-
-        if not TORCH_AVAILABLE:
-            print("[Server] PyTorch not installed in this Python env — running in SillyRAG v1.0 mode.")
-            return
-        if not checkpoint_path or not Path(checkpoint_path).exists():
-            print(f"[Server] Checkpoint not found ({checkpoint_path}) — running in SillyRAG v1.0 mode.")
-            return
-        if not tokenizer_path or not Path(tokenizer_path).exists():
-            print(f"[Server] Tokenizer not found ({tokenizer_path}) — running in SillyRAG v1.0 mode.")
-            return
-
-        self.device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
-        self.tokenizer = LoloTokenizer.load(tokenizer_path)
-        ckpt = torch.load(checkpoint_path, map_location="cpu", weights_only=False)
-        cfg = LoloConfig.from_dict(ckpt["config"])
-        self.model = LoloTransformer(cfg).to(self.device)
-        self.model.load_state_dict(ckpt["model"])
-        self.model.eval()
-        self.mode = "hybrid_sillyrag_transformer"
-        print(f"[Server] Loaded Lolo ({self.model.count_parameters():,} params) + SillyRAG v1.0 on {self.device}")
+        self.engine = LoloEngine(
+            kb_path=kb_path,
+            triplets_path=triplets_path if triplets_path.exists() else None,
+            checkpoint_path=checkpoint_path,
+            tokenizer_path=tokenizer_path,
+        )
+        self.mode = self.engine.mode
+        print(
+            f"[SillyRAG] Indexed {len(self.engine.rag.docs)} docs | "
+            f"{len(self.engine.rag.chunks)} hierarchical chunks | "
+            f"{len(self.engine.rag.graph.triplets)} triplets | mode={self.mode}"
+        )
 
     def reply(self, messages: List[Dict[str, str]]) -> tuple[str, List[Dict]]:
         last_user = ""
@@ -86,46 +54,8 @@ class LoloBackend:
             if m.get("role") == "user":
                 last_user = str(m.get("content", "")).strip()
                 break
-
-        res = self.rag.query(last_user, top_k=3)
-
-        if res.route in ("sensitive", "greeting"):
-            return res.extractive_answer, []
-
-        # If mini-Transformer weights aren't trained/loaded yet, return extractive RAG fallback
-        if self.model is None or self.tokenizer is None:
-            if res.extractive_answer:
-                return res.extractive_answer, res.sources
-            return (
-                "I'm running in SillyRAG v1.0 mode right now and couldn't find that exact fact. "
-                "Ask me about Labony's research, projects, education, or favorite food/colors!",
-                [],
-            )
-
-        # Inject retrieved context + triplets into the Mini-LLM prompt (RAG grounding!)
-        sys_prompt = DEFAULT_SYSTEM_PROMPT
-        if res.context:
-            sys_prompt += f"\nUse these verified facts to answer accurately:\n{res.context}"
-
-        convo = [{"role": "system", "content": sys_prompt}]
-        for m in messages[-6:]:
-            role = m.get("role", "user")
-            content = str(m.get("content", "")).strip()
-            if role in ("user", "assistant") and content:
-                convo.append({"role": role, "content": content})
-
-        text = generate_reply(
-            self.model,
-            self.tokenizer,
-            convo,
-            max_new_tokens=160,
-            temperature=0.6,
-            top_k=40,
-            top_p=0.9,
-            repetition_penalty=1.12,
-            device=self.device,
-        )
-        return (text or res.extractive_answer or "Hmm, I blanked out for a second! Try asking me again."), res.sources
+        res = self.engine.ask(last_user, history=messages[-6:])
+        return res.answer, res.sources
 
 
 def make_handler(backend: LoloBackend):

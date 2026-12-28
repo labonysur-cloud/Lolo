@@ -8,6 +8,7 @@ env/
 
 # Model checkpoints & large artifacts (publish to Hugging Face Model Hub instead!)
 artifacts/
+kaggle/lolo_final_bundle/
 *.pt
 *.pth
 *.bin

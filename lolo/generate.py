@@ -27,6 +27,8 @@ def _sample_next_token(
     repetition_penalty: float = 1.12,
 ) -> int:
     logits = logits.float().clone()
+    # pad, unk, bos, eos, system, user, assistant are never valid reply tokens
+    logits[:7] = float("-inf")
 
     # Repetition penalty: gently discourages looping phrases in small LLMs
     if repetition_penalty != 1.0 and generated_ids:

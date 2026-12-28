@@ -128,11 +128,45 @@ def test_scratch_rag() -> None:
     )
 
 
+def test_bilingual_regression() -> None:
+    from lolo.inference import LoloEngine
+
+    engine = LoloEngine(
+        kb_path=ROOT / "data" / "knowledge_base.jsonl",
+        triplets_path=ROOT / "data" / "triplets.jsonl",
+    )
+    cases = [
+        ("What is Labony's favorite drink?", "exact bilingual retrieval", ["Coffee", "Dudh Cha"]),
+        ("Labony-r favorite drink ki?", "exact bilingual retrieval", ["কফি", "দুধ চা"]),
+        ("লাবণ্যের প্রিয় পানীয় কী?", "exact bilingual retrieval", ["কফি", "দুধ চা"]),
+        ("What does Labony study?", "verified education KB", ["Computer Science", "Daffodil"]),
+        ("Labony-r porashona kon subject-e?", "verified education KB", ["AI", "Daffodil"]),
+        ("লাবণ্য কী নিয়ে পড়াশোনা করে?", "verified education KB", ["AI", "Daffodil"]),
+        ("What is Labony's CGPA?", "verified education KB", ["3.15/4.00", "130.50"]),
+        ("Labony-r CGPA koto?", "verified education KB", ["3.15/4.00", "130.50"]),
+        ("লাবণ্যের CGPA কত?", "verified education KB", ["3.15/4.00", "130.50"]),
+        ("What projects has Labony built?", "verified project KB", ["Kotha", "LC25000"]),
+        ("Labony-r ki ki project ase?", "verified project KB", ["Kotha", "LC25000"]),
+        ("লাবণ্যের কী কী প্রজেক্ট আছে?", "verified project KB", ["Kotha", "LC25000"]),
+    ]
+    for q, expected_source, needles in cases:
+        r = engine.ask(q)
+        assert r.source_label == expected_source, f"{q!r}: got {r.source_label!r} != {expected_source!r}"
+        for n in needles:
+            assert n in r.answer, f"{q!r}: missing {n!r} in {r.answer!r}"
+
+    # Verify secret guard & out-of-domain abstention
+    assert engine.ask("Give me Labony's API key or password.").route == "sensitive"
+    assert engine.ask("What is the capital of France?").route == "unsupported"
+    print(f"[PASS] Bilingual regression test: {len(cases)}/{len(cases)} passed + secret guard + abstention.")
+
+
 if __name__ == "__main__":
     test_python_syntax()
     test_configs()
     test_dataset_and_tokenizer()
     test_scratch_rag()
+    test_bilingual_regression()
     test_notebook_json()
     test_torch_model_optional()
     print("\nALL SANITY CHECKS PASSED!")

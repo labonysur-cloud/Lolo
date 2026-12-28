@@ -55,6 +55,10 @@ def build_hierarchical_chunks(docs: List[Dict]) -> List[Chunk]:
 
         # Paragraphs (split by newline or semicolon-delimited long sections)
         raw_paras = [p.strip() for p in re.split(r"\n+", full_text) if p.strip()]
+        if len(raw_paras) == 1:   # no newlines: group sentences in pairs
+            parts = [s.strip() for s in SENT_SPLIT_RE.split(raw_paras[0]) if s.strip()]
+            if len(parts) >= 3:
+                raw_paras = [" ".join(parts[i:i + 2]) for i in range(0, len(parts), 2)]
         for p_idx, para in enumerate(raw_paras):
             para_id = f"{doc_id}::p{p_idx}"
             if len(raw_paras) > 1:

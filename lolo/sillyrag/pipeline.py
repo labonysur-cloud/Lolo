@@ -126,15 +126,11 @@ class SillyRAG:
         if not graph_hits:
             return doc_ranked
 
-        fused: Dict[str, float] = {}
-        for rank, (d_id, sc) in enumerate(doc_ranked, start=1):
-            if sc > 0:
-                fused[d_id] = fused.get(d_id, 0.0) + 1.0 / (rrf_k + rank)
-        for rank, (d_id, g_sc) in enumerate(graph_hits, start=1):
-            if g_sc > 0:
-                fused[d_id] = fused.get(d_id, 0.0) + graph_weight / (rrf_k + rank)
-
-        return sorted(fused.items(), key=lambda x: x[1], reverse=True)
+        # Weighted Reciprocal Rank Fusion of the sparse and graph rankings
+        fused = {d: 1.0 / (rrf_k + r) for r, (d, _) in enumerate(doc_ranked, start=1)}
+        for r, (d, _) in enumerate(graph_hits, start=1):
+            fused[d] = fused.get(d, 0.0) + graph_weight / (rrf_k + r)
+        return sorted(fused.items(), key=lambda x: (-x[1], x[0]))
 
     def retrieve_mode(
         self,
@@ -198,7 +194,7 @@ class SillyRAG:
         elif mode == "rag5_hier_graph":
             raw, weights = self.hier_index.search_hybrid_rrf(query, use_entropy_weights=True)
             doc_ranked = self._promote_to_doc_scores(raw)
-            doc_ranked = self._fuse_with_graph(doc_ranked, query, seed_k=2, max_extra=2, graph_weight=0.25)
+            doc_ranked = self._fuse_with_graph(doc_ranked, query, seed_k=2, max_extra=2, graph_weight=0.05)
         else:
             # rag6_adaptive: Full SillyRAG
             if route == "compound":
@@ -234,7 +230,7 @@ class SillyRAG:
                     " ".join(sub_queries),
                     seed_k=2,
                     max_extra=2,
-                    graph_weight=0.20,
+                    graph_weight=0.05,
                 )
 
         top_docs = doc_ranked[:top_k]
@@ -253,9 +249,12 @@ class SillyRAG:
         if mode in ("rag5_hier_graph", "rag6_adaptive"):
             matched_triplets = self.graph.match_triplets(" ".join(sub_queries), top_k=4)
 
-        context_lines = [f"[{self.docs[d]['title']}] {self.docs[d]['text']}" for d in doc_ids[:2] if d in self.docs]
-        if matched_triplets:
-            context_lines.append("Facts: " + " ; ".join(t.as_text() for t in matched_triplets))
+        context_lines = [f"[{self.docs[d]['title']}] {self.docs[d]['text']}" for d in doc_ids[:(2 if route == "compound" else 1)] if d in self.docs]
+        # Only add triplets whose source document is itself in the context
+        used = set(doc_ids[:(2 if route == "compound" else 1)])
+        facts = [t.as_text() for t in matched_triplets if t.doc_id in used]
+        if facts:
+            context_lines.append("Facts: " + " ; ".join(facts))
         context = "\n".join(context_lines)
 
         extractive = ""

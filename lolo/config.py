@@ -111,7 +111,7 @@ PRESETS: Dict[str, LoloConfig] = {
     # Sweet spot for Kaggle T4 & optional browser inference (~10.7M params)
     "mini": LoloConfig(
         vocab_size=4096,
-        block_size=256,
+        block_size=512,
         n_layer=6,
         n_head=6,
         n_kv_head=2,
