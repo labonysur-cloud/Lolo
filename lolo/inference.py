@@ -113,6 +113,14 @@ def _is_projects_list_question(q: str) -> bool:
     return not any(s in ql for s in specific)
 
 
+def _is_about_labony_query(q: str) -> bool:
+    raw = q.lower().strip("!?.,।~ ")
+    return raw in {
+        "labony", "labony sur", "about labony", "tell me about labony",
+        "লাবণ্য", "লাবণ্য শূর", "লাবণ্য সম্পর্কে", "লাবণ্য কে", "লাবণ্য শূর কে",
+    }
+
+
 def _is_doi_question(q: str) -> bool:
     ql = q.lower()
     return "doi" in ql and "banglavoice" in ql
@@ -309,6 +317,15 @@ class LoloEngine:
             src = [{"id": "proj_other_web", "title": "Documented Projects KB", "score": 1.0}]
             return LoloReply(header + bullets, "verified project KB", src, "verified_fact", lang, self.mode)
 
+        if _is_about_labony_query(question):
+            ans = (
+                "লাবণ্য শূর Daffodil International University-তে Artificial Intelligence (AI) Specialization-সহ Computer Science and Engineering বিষয়ে B.Sc. করছে। সে ঢাকা, বাংলাদেশে থাকে এবং biomedical AI, bioinformatics, knowledge graphs ও medical imaging নিয়ে গবেষণা করে।"
+                if lang == "bn"
+                else "Labony Sur is a Computer Science and Engineering undergraduate at Daffodil International University specializing in Artificial Intelligence, based in Dhaka, Bangladesh. She researches biomedical AI, bioinformatics, knowledge graphs, and medical imaging while building creative web and systems projects."
+            )
+            src = [{"id": "labony_profile", "title": "Labony Sur Profile", "score": 1.0}]
+            return LoloReply(ans, "verified profile KB", src, "verified_fact", lang, self.mode)
+
         if _is_doi_question(question):
             ans = (
                 "BanglaVoice পেপারটির DOI হলো: 10.1016/j.dib.2026.113078"
@@ -325,7 +342,7 @@ class LoloEngine:
         question: str,
         history: Optional[List[Dict[str, str]]] = None,
         max_new_tokens: int = 220,
-        temperature: float = 0.45,
+        temperature: float = 0.25,
     ) -> LoloReply:
         q = question.strip()
         lang = detect_language(q)
