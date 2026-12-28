@@ -2,6 +2,7 @@
     const STORAGE_KEY_MSGS = 'lolo_chat_history_v2';
     const STORAGE_KEY_API = 'lolo_api_base_url_v1';
     const STORAGE_KEY_LANG = 'lolo_ui_lang_v1';
+    const STORAGE_KEY_THEME = 'lolo_ui_theme_v1';
 
     const I18N = {
         en: {
@@ -115,6 +116,7 @@
     const menuBtn = document.getElementById('menu-btn');
 
     const settingsBtn = document.getElementById('settings-btn');
+    const themeToggleBtn = document.getElementById('theme-toggle-btn');
     const settingsModal = document.getElementById('settings-modal');
     const closeModalBtn = document.getElementById('close-modal-btn');
     const apiUrlInput = document.getElementById('api-url-input');
@@ -125,9 +127,16 @@
     if (cfg.MODEL_LABEL) modelLabel.textContent = cfg.MODEL_LABEL;
 
     let currentLang = localStorage.getItem(STORAGE_KEY_LANG) === 'bn' ? 'bn' : 'en';
+    let currentTheme = localStorage.getItem(STORAGE_KEY_THEME) === 'light' ? 'light' : 'dark';
     let lastHealthState = 'checking';
     let messages = [];
     let busy = false;
+
+    function applyTheme(theme) {
+        currentTheme = theme === 'light' ? 'light' : 'dark';
+        localStorage.setItem(STORAGE_KEY_THEME, currentTheme);
+        document.documentElement.setAttribute('data-theme', currentTheme);
+    }
 
     function t(key) {
         return I18N[currentLang][key];
@@ -154,7 +163,13 @@
         localStorage.setItem(STORAGE_KEY_LANG, currentLang);
         document.documentElement.lang = currentLang;
 
-        document.querySelectorAll('.lang-btn').forEach((btn) => {
+        if (themeToggleBtn) {
+        themeToggleBtn.addEventListener('click', () => {
+            applyTheme(currentTheme === 'dark' ? 'light' : 'dark');
+        });
+    }
+
+    document.querySelectorAll('.lang-btn').forEach((btn) => {
             btn.classList.toggle('active', btn.getAttribute('data-lang') === currentLang);
         });
 
@@ -437,6 +452,12 @@
         sidebarBackdrop.classList.remove('open');
     }
 
+    if (themeToggleBtn) {
+        themeToggleBtn.addEventListener('click', () => {
+            applyTheme(currentTheme === 'dark' ? 'light' : 'dark');
+        });
+    }
+
     document.querySelectorAll('.lang-btn').forEach((btn) => {
         btn.addEventListener('click', () => applyLanguage(btn.getAttribute('data-lang')));
     });
@@ -479,6 +500,7 @@
         checkHealth();
     });
 
+    applyTheme(currentTheme);
     applyLanguage(currentLang);
     loadHistory();
     checkHealth();
