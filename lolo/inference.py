@@ -153,7 +153,23 @@ def _is_about_labony_query(q: str) -> bool:
     }
 
 
-def _personal_savage_reply(question: str) -> Optional[LoloReply]:
+def _pick_fresh(pool: List[str], history: Optional[List[Dict[str, str]]] = None) -> str:
+    """Pick a reply from `pool` avoiding responses already shown in this user's chat history."""
+    if not pool:
+        return ""
+    used = set()
+    if history:
+        for m in history:
+            if m.get("role") == "assistant":
+                used.add(str(m.get("content", "")).strip())
+    fresh = [p for p in pool if p.strip() not in used]
+    return random.choice(fresh if fresh else pool)
+
+
+def _personal_savage_reply(
+    question: str,
+    history: Optional[List[Dict[str, str]]] = None,
+) -> Optional[LoloReply]:
     """
     Playful, savage, cute, clever random replies for nosy questions about
     Labony's friends count, best friend, or boyfriend/love life.
@@ -214,7 +230,7 @@ def _personal_savage_reply(question: str) -> Optional[LoloReply]:
             "Good question, kintu answer ta encrypted. Parle decrypt kore nao.",
         ]
         pool = en_pool if script == "en" else (bn_pool if script == "bn" else banglish_pool)
-        return LoloReply(random.choice(pool), "playful guard", [], "playful_secret", lang, "conversation")
+        return LoloReply(_pick_fresh(pool, history), "playful guard", [], "playful_secret", lang, "conversation")
 
     if is_bestie:
         en_pool = [
@@ -237,7 +253,7 @@ def _personal_savage_reply(question: str) -> Optional[LoloReply]:
             "Coffee, dudh cha, naki kono manush? Ei puzzle ta nijeder bhebe ber korte hobe.",
         ]
         pool = en_pool if script == "en" else (bn_pool if script == "bn" else banglish_pool)
-        return LoloReply(random.choice(pool), "playful guard", [], "playful_secret", lang, "conversation")
+        return LoloReply(_pick_fresh(pool, history), "playful guard", [], "playful_secret", lang, "conversation")
 
     if is_friend:
         en_pool = [
@@ -260,7 +276,7 @@ def _personal_savage_reply(question: str) -> Optional[LoloReply]:
             "Jotojon dorkar thik totojon e ase, bakita mystery thak.",
         ]
         pool = en_pool if script == "en" else (bn_pool if script == "bn" else banglish_pool)
-        return LoloReply(random.choice(pool), "playful guard", [], "playful_secret", lang, "conversation")
+        return LoloReply(_pick_fresh(pool, history), "playful guard", [], "playful_secret", lang, "conversation")
 
     return None
 
@@ -362,7 +378,10 @@ def _user_memory_reply(question: str, history: Optional[List[Dict[str, str]]] = 
     return None
 
 
-def _savage_baddie_reply(question: str) -> Optional[LoloReply]:
+def _savage_baddie_reply(
+    question: str,
+    history: Optional[List[Dict[str, str]]] = None,
+) -> Optional[LoloReply]:
     """
     Classy, witty, savage-baddie responses for:
       - insults / teasing about Labony (pagol, crazy, crezy, bad girl, faltu, ugly, stupid, etc.)
@@ -413,7 +432,7 @@ def _savage_baddie_reply(question: str) -> Optional[LoloReply]:
             "Ambitious meye dekhle oneker e problem hoy. Stay pressed, Labony is busy winning.",
         ]
         pool = en_pool if script == "en" else (bn_pool if script == "bn" else banglish_pool)
-        return LoloReply(random.choice(pool), "baddie guard", [], "baddie_reply", lang, "conversation")
+        return LoloReply(_pick_fresh(pool, history), "baddie guard", [], "baddie_reply", lang, "conversation")
 
     # 2. Jokes / funny banter / laughter
     joke_en = re.compile(
@@ -442,7 +461,7 @@ def _savage_baddie_reply(question: str) -> Optional[LoloReply]:
             "Haha, vibe ta bhalo! Aro kichu funny bolo naki Labony er project niye janba?",
         ]
         pool = en_pool if script == "en" else (bn_pool if script == "bn" else banglish_pool)
-        return LoloReply(random.choice(pool), "playful banter", [], "baddie_reply", lang, "conversation")
+        return LoloReply(_pick_fresh(pool, history), "playful banter", [], "baddie_reply", lang, "conversation")
 
     # 3. Compliments / hype
     praise_en = re.compile(
@@ -471,7 +490,7 @@ def _savage_baddie_reply(question: str) -> Optional[LoloReply]:
             "Shotti kotha bolte, eta shune amar chrome polish aro shine kortese.",
         ]
         pool = en_pool if script == "en" else (bn_pool if script == "bn" else banglish_pool)
-        return LoloReply(random.choice(pool), "playful banter", [], "baddie_reply", lang, "conversation")
+        return LoloReply(_pick_fresh(pool, history), "playful banter", [], "baddie_reply", lang, "conversation")
 
     return None
 
@@ -767,7 +786,7 @@ class LoloEngine:
         question: str,
         history: Optional[List[Dict[str, str]]] = None,
         max_new_tokens: int = 220,
-        temperature: float = 0.25,
+        temperature: float = 0.45,
     ) -> LoloReply:
         q_raw = question.strip()
         lang = detect_language(q_raw)
@@ -798,12 +817,12 @@ class LoloEngine:
             return LoloReply(ans, casual.source_label, [], "greeting", lang, self.mode)
 
         # 2b. Playful / savage random replies for friends, best friend, boyfriend/love life
-        playful = _personal_savage_reply(q_raw)
+        playful = _personal_savage_reply(q_raw, history)
         if playful is not None:
             return LoloReply(playful.answer, playful.source_label, [], playful.route, playful.language, self.mode)
 
         # 2c. Classy savage baddie replies for insults, jokes/banter, and compliments
-        baddie = _savage_baddie_reply(q_raw)
+        baddie = _savage_baddie_reply(q_raw, history)
         if baddie is not None:
             return LoloReply(baddie.answer, baddie.source_label, [], baddie.route, baddie.language, self.mode)
 
@@ -847,8 +866,8 @@ class LoloEngine:
                 max_new_tokens=max_new_tokens,
                 temperature=temperature,
                 top_k=40,
-                top_p=0.9,
-                repetition_penalty=1.12,
+                top_p=0.92,
+                repetition_penalty=1.15,
                 device=self.device,
             )
             if reply and len(reply.strip()) >= 4:
