@@ -14,6 +14,16 @@ Lolo is a lightweight conversational AI project built from scratch by Labony Sur
 
 ---
 
+## Interface Preview
+
+Standalone monochrome web chat interface (`web/`) with dark and light modes, English and Bangla language switching, casual greetings, source chips, and floating Lolo mascot icon.
+
+<p align="center">
+  <img src="docs/lolo-interface.png" alt="Lolo standalone web chat interface in light mode showing bilingual chat and retrieved source chips" width="820" />
+</p>
+
+---
+
 ## System Architecture
 
 ```mermaid
@@ -167,12 +177,14 @@ Lolo/
 │   ├── chat_cli.py           # Interactive terminal chat
 │   ├── serve.py              # Zero-framework HTTP server (POST /api/chat + web UI)
 │   └── eval_rag.py           # Run RAG-1..RAG-6 ablation benchmark
+├── docs/
+│   └── lolo-interface.png    # Verified screenshot of the standalone web interface
 ├── web/
 │   ├── assets/lolo-icon.png  # Lolo mascot icon
 │   ├── index.html            # Standalone full-page chat interface
-│   ├── style.css             # Obsidian, silver chrome, and amber LED theme
+│   ├── style.css             # Monochrome black-and-white theme (dark and light modes)
 │   ├── config.js             # Single-line backend endpoint configuration
-│   └── app.js                # Chat client, XSS-safe markdown, source chips, settings
+│   └── app.js                # Chat client, EN/Bangla toggle, theme toggle, source chips
 ├── tests/
 │   └── test_sanity.py        # Syntax, config, tokenizer, SillyRAG, and optional torch tests
 ├── Dockerfile                # Hugging Face Spaces deployment (PORT=7860)
