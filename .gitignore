@@ -1,0 +1,33 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+.venv/
+venv/
+env/
+
+# Model checkpoints & large artifacts (publish to Hugging Face Model Hub instead!)
+artifacts/
+*.pt
+*.pth
+*.bin
+*.safetensors
+*.zip
+*.tar.gz
+
+# Downloaded / generated corpora
+data/pretrain_corpus.txt
+data/combined_sft.jsonl
+data/labony_corpus.txt
+
+# Secrets & environment variables (NEVER commit!)
+.env
+.env.*
+*.key
+*.pem
+
+# IDE / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

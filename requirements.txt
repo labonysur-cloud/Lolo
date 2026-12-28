@@ -1,0 +1,3 @@
+# Minimal runtime dependencies for SillyLM + SillyRAG inference backend
+numpy>=1.26.0
+torch>=2.2.0

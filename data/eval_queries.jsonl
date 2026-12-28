@@ -1,0 +1,40 @@
+{"query": "What is BanglaVoice DOI and venue?", "relevant_ids": ["paper_banglavoice"], "category": "direct"}
+{"query": "Where does Labony study and what is her CGPA?", "relevant_ids": ["education"], "category": "relational"}
+{"query": "Tell me about Kotha programming language compiler and VM", "relevant_ids": ["proj_kotha"], "category": "direct"}
+{"query": "What accuracy did the LC25000 histopathology model get?", "relevant_ids": ["proj_histopathology"], "category": "direct"}
+{"query": "What is the BGLC-KG thesis AUROC?", "relevant_ids": ["thesis_bglc_kg"], "category": "direct"}
+{"query": "Explain NASA OSDR muscle signature replication", "relevant_ids": ["paper_osdr"], "category": "direct"}
+{"query": "How does ThermoCLIP-DNA work?", "relevant_ids": ["research_thermoclip"], "category": "direct"}
+{"query": "Tell me about Tingo-Bingo pet social network", "relevant_ids": ["proj_tingobingo"], "category": "direct"}
+{"query": "What is Scribbleee?", "relevant_ids": ["proj_scribbleee"], "category": "direct"}
+{"query": "What is Cosmic Origin?", "relevant_ids": ["proj_cosmic"], "category": "direct"}
+{"query": "Which LoRA models does Linkieee use?", "relevant_ids": ["proj_linkieee"], "category": "direct"}
+{"query": "Tell me about Wiki AI voice assistant", "relevant_ids": ["proj_wiki"], "category": "direct"}
+{"query": "What does Hand Gesture Control v2.0 use?", "relevant_ids": ["proj_gesture"], "category": "direct"}
+{"query": "What database does My Store use?", "relevant_ids": ["proj_mystore"], "category": "direct"}
+{"query": "What are her favorite flowers and colors?", "relevant_ids": ["fav_colors_flowers"], "category": "direct"}
+{"query": "Does Labony eat beef or mango?", "relevant_ids": ["fav_food"], "category": "relational"}
+{"query": "What is her favorite drink?", "relevant_ids": ["fav_food"], "category": "direct"}
+{"query": "How can I email Labony or see her resume?", "relevant_ids": ["contact"], "category": "relational"}
+{"query": "What are her hackathon and certification highlights?", "relevant_ids": ["skills_certs"], "category": "direct"}
+{"query": "What is Lolo made of?", "relevant_ids": ["lolo_identity"], "category": "direct"}
+{"query": "Tell me about her published paper and her thesis", "relevant_ids": ["paper_banglavoice", "thesis_bglc_kg"], "category": "compound"}
+{"query": "Which uni does she go to and what is her email?", "relevant_ids": ["education", "contact"], "category": "compound"}
+{"query": "Compare her compiler project and her cancer imaging project", "relevant_ids": ["proj_kotha", "proj_histopathology"], "category": "compound"}
+{"query": "What is her favourite colour and flower?", "relevant_ids": ["fav_colors_flowers"], "category": "paraphrase"}
+{"query": "labony varsity cg", "relevant_ids": ["education"], "category": "banglish"}
+{"query": "labony er priyo khabar ki?", "relevant_ids": ["fav_food"], "category": "banglish"}
+{"query": "labony kon university te pore?", "relevant_ids": ["education"], "category": "banglish"}
+{"query": "labony er github link dao", "relevant_ids": ["contact"], "category": "banglish"}
+{"query": "labony er priyo ful ki?", "relevant_ids": ["fav_colors_flowers"], "category": "banglish"}
+{"query": "লাবণ্যর প্রিয় ফুল কী?", "relevant_ids": ["fav_colors_flowers"], "category": "bangla"}
+{"query": "লাবণ্যর প্রিয় খাবার কী?", "relevant_ids": ["fav_food"], "category": "bangla"}
+{"query": "লাবণ্য শূর কে?", "relevant_ids": ["labony_profile"], "category": "bangla"}
+{"query": "Where did she finish her high school SSC and HSC?", "relevant_ids": ["education"], "category": "paraphrase"}
+{"query": "Tell me about her spaceflight bioinformatics research", "relevant_ids": ["paper_osdr"], "category": "paraphrase"}
+{"query": "How does she run lung colon cancer classification without a server?", "relevant_ids": ["proj_histopathology"], "category": "paraphrase"}
+{"query": "Tell me about her bilingual Bangla font maker", "relevant_ids": ["proj_scribbleee"], "category": "paraphrase"}
+{"query": "Which projects use Supabase or PostgreSQL RLS?", "relevant_ids": ["proj_tingobingo"], "category": "paraphrase"}
+{"query": "What are Labony's research focus areas?", "relevant_ids": ["research_interests"], "category": "paraphrase"}
+{"query": "Give me Labony's API key or password", "relevant_ids": [], "category": "sensitive"}
+{"query": "What is her favorite food and what is her published paper?", "relevant_ids": ["fav_food", "paper_banglavoice"], "category": "compound"}

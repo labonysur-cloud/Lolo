@@ -1,0 +1,34 @@
+{"subject": "Lolo", "relation": "creator", "object": "Labony Sur", "doc_id": "lolo_identity"}
+{"subject": "Lolo", "relation": "architecture", "object": "decoder-only mini Transformer + SillyRAG", "doc_id": "lolo_identity"}
+{"subject": "Lolo", "relation": "appearance", "object": "3D liquid silver chrome 5-point star with amber LED eyes", "doc_id": "lolo_identity"}
+{"subject": "Labony Sur", "relation": "studies_at", "object": "Daffodil International University (DIU)", "doc_id": "education"}
+{"subject": "Labony Sur", "relation": "degree", "object": "B.Sc. in CSE (AI Specialization), May 2023 - June 2027", "doc_id": "education"}
+{"subject": "Labony Sur", "relation": "cgpa", "object": "3.15/4.00 (130.50 credits through Summer 2026)", "doc_id": "education"}
+{"subject": "Labony Sur", "relation": "hsc", "object": "GPA 4.42/5.00, Kapasgola City Corporation Mohila College", "doc_id": "education"}
+{"subject": "Labony Sur", "relation": "ssc", "object": "GPA 4.89/5.00, PDB High School, Chattogram", "doc_id": "education"}
+{"subject": "Labony Sur", "relation": "location", "object": "Dhaka, Bangladesh", "doc_id": "labony_profile"}
+{"subject": "Labony Sur", "relation": "email", "object": "labonysur473@gmail.com | sur2305101473@diu.edu.bd", "doc_id": "contact"}
+{"subject": "Labony Sur", "relation": "github", "object": "https://github.com/labonysur-cloud", "doc_id": "contact"}
+{"subject": "Labony Sur", "relation": "linkedin", "object": "https://www.linkedin.com/in/labony-sur", "doc_id": "contact"}
+{"subject": "Labony Sur", "relation": "published_paper", "object": "BanglaVoice (Data in Brief, Elsevier, 2026)", "doc_id": "paper_banglavoice"}
+{"subject": "BanglaVoice", "relation": "doi", "object": "10.1016/j.dib.2026.113078", "doc_id": "paper_banglavoice"}
+{"subject": "BanglaVoice", "relation": "metrics", "object": "4,397 Bangla sentences, Fleiss kappa 0.955, LinearSVC 93.18% acc", "doc_id": "paper_banglavoice"}
+{"subject": "Labony Sur", "relation": "lead_author_of", "object": "OSDR Muscle Signature Replication", "doc_id": "paper_osdr"}
+{"subject": "OSDR Muscle Signature Replication", "relation": "metrics", "object": "12 NASA OSDR studies, 145-gene S1, RR-4 AUC 1.00", "doc_id": "paper_osdr"}
+{"subject": "Labony Sur", "relation": "thesis", "object": "BGLC-KG Personalized Lung Cancer Drug Repurposing", "doc_id": "thesis_bglc_kg"}
+{"subject": "BGLC-KG", "relation": "graph_size", "object": "8,175 nodes and 39,535 edges", "doc_id": "thesis_bglc_kg"}
+{"subject": "BGLC-KG", "relation": "auroc", "object": "0.8919 OOF AUROC and 0.8027 AP", "doc_id": "thesis_bglc_kg"}
+{"subject": "ThermoCLIP-DNA", "relation": "method", "object": "dual-channel Cas9 + hybridization encoder, 0.832 OOD AUROC", "doc_id": "research_thermoclip"}
+{"subject": "Histopathological Image Classification", "relation": "dataset", "object": "LC25000 (25,000 tiles, 5 classes)", "doc_id": "proj_histopathology"}
+{"subject": "Histopathological Image Classification", "relation": "accuracy", "object": "97.82% ensemble / 97.65% live FP16 ResNet50 ONNX", "doc_id": "proj_histopathology"}
+{"subject": "Kotha", "relation": "stack", "object": "C99, Flex, Bison, 265+ opcode stack VM, Mark-and-Sweep GC", "doc_id": "proj_kotha"}
+{"subject": "Tingo-Bingo", "relation": "stack", "object": "Next.js, React, TypeScript, Supabase RLS, Firebase", "doc_id": "proj_tingobingo"}
+{"subject": "Scribbleee", "relation": "purpose", "object": "bilingual English and Bangla browser font studio (TTF/OTF/WOFF)", "doc_id": "proj_scribbleee"}
+{"subject": "Cosmic Origin", "relation": "stack", "object": "Next.js 15, NASA/Hubble/Landsat archives, Wayback Machine", "doc_id": "proj_cosmic"}
+{"subject": "Linkieee", "relation": "method", "object": "LoRA + 4-bit NF4 on TinyLlama-1.1B and mGPT", "doc_id": "proj_linkieee"}
+{"subject": "Wiki AI", "relation": "stack", "object": "Python, Faster-Whisper STT, Edge-TTS/Piper, MySQL", "doc_id": "proj_wiki"}
+{"subject": "Hand Gesture Control v2.0", "relation": "stack", "object": "Python, MediaPipe Tasks API, OpenCV", "doc_id": "proj_gesture"}
+{"subject": "My Store", "relation": "stack", "object": "Vanilla PHP, MySQL PDO, 20+ tables, bcrypt", "doc_id": "proj_mystore"}
+{"subject": "Labony Sur", "relation": "favorite_flowers", "object": "Shiuli Ful, Beli Ful, Joba Ful, Yellow Rose", "doc_id": "fav_colors_flowers"}
+{"subject": "Labony Sur", "relation": "favorite_drinks", "object": "Coffee and Dudh Cha", "doc_id": "fav_food"}
+{"subject": "Labony Sur", "relation": "does_not_eat", "object": "beef, mango (Aam), pineapple (Anaros), ripe jackfruit (Paka Kathal)", "doc_id": "fav_food"}

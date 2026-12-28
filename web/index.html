@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lolo | SillyLM + SillyRAG Chat</title>
+    <meta name="description" content="Chat interface for Lolo, powered by SillyLM (from-scratch mini Transformer) and SillyRAG v1.0.">
+    <link rel="icon" type="image/png" href="assets/lolo-icon.png">
+    <link rel="apple-touch-icon" href="assets/lolo-icon.png">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="app-shell">
+        <div id="sidebar-backdrop" class="sidebar-backdrop"></div>
+
+        <aside id="sidebar" class="sidebar">
+            <div class="sidebar-brand">
+                <img src="assets/lolo-icon.png" alt="Lolo mascot" class="brand-icon">
+                <div class="brand-text">
+                    <strong>Lolo</strong>
+                    <span>SillyLM + SillyRAG</span>
+                </div>
+            </div>
+
+            <button id="new-chat-btn" class="new-chat-btn" type="button">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>
+                <span>New chat</span>
+            </button>
+
+            <div class="sidebar-section">
+                <div class="sidebar-label">Quick Prompts</div>
+                <div class="prompt-list">
+                    <button class="prompt-item" data-prompt="Who is Labony Sur?">Who is Labony Sur?</button>
+                    <button class="prompt-item" data-prompt="Tell me about BanglaVoice and its DOI.">BanglaVoice publication</button>
+                    <button class="prompt-item" data-prompt="What is the BGLC-KG thesis AUROC?">BGLC-KG lung cancer thesis</button>
+                    <button class="prompt-item" data-prompt="Tell me about Kotha compiler and VM.">Kotha language and VM</button>
+                    <button class="prompt-item" data-prompt="What accuracy did the LC25000 histopathology model get?">LC25000 histopathology</button>
+                    <button class="prompt-item" data-prompt="What is Labony's favorite drink and food?">Favorite food and drinks</button>
+                </div>
+            </div>
+
+            <div class="sidebar-spacer"></div>
+
+            <div class="status-panel">
+                <div class="status-row">
+                    <span id="status-dot" class="status-dot"></span>
+                    <span id="status-text">Checking backend...</span>
+                </div>
+                <div class="sidebar-actions">
+                    <button id="settings-btn" class="icon-action-btn" type="button">Endpoint</button>
+                    <button id="clear-btn" class="icon-action-btn" type="button">Clear</button>
+                </div>
+            </div>
+        </aside>
+
+        <main class="chat-main">
+            <header class="chat-topbar">
+                <div class="topbar-left">
+                    <button id="menu-btn" class="menu-btn" type="button" aria-label="Toggle sidebar">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
+                    </button>
+                    <div class="model-pill">
+                        <span class="accent-dot"></span>
+                        <span id="model-label">SillyLM + SillyRAG v1.0</span>
+                    </div>
+                </div>
+                <a class="topbar-link" href="https://labony-sur.vercel.app" target="_blank" rel="noopener noreferrer">Portfolio</a>
+            </header>
+
+            <section id="chat-scroll" class="chat-scroll">
+                <div id="thread" class="thread-container">
+                    <div id="welcome-state" class="welcome-state">
+                        <img src="assets/lolo-icon.png" alt="Lolo" class="welcome-avatar">
+                        <h1>Meet Lolo</h1>
+                        <p>
+                            A lightweight conversational assistant powered by a decoder-only Transformer
+                            built from scratch and SillyRAG v1.0 retrieval, with zero external APIs or pretrained weights.
+                        </p>
+                        <div class="suggestion-grid">
+                            <button class="suggestion-card" data-prompt="Tell me about her published paper and her thesis">
+                                <strong>Research Overview</strong>
+                                <span>BanglaVoice publication and BGLC-KG thesis</span>
+                            </button>
+                            <button class="suggestion-card" data-prompt="What accuracy did the LC25000 histopathology model get?">
+                                <strong>Medical Imaging</strong>
+                                <span>LC25000 ResNet50 and ONNX Runtime Web</span>
+                            </button>
+                            <button class="suggestion-card" data-prompt="Tell me about Kotha compiler and VM">
+                                <strong>Systems Engineering</strong>
+                                <span>Custom Banglish compiler, VM, and GC</span>
+                            </button>
+                            <button class="suggestion-card" data-prompt="Where does Labony study and what is her CGPA?">
+                                <strong>Academic Profile</strong>
+                                <span>University, specialization, and coursework</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <footer class="composer-wrap">
+                <div class="composer-box">
+                    <textarea id="chat-input" rows="1" placeholder="Message Lolo..." autocomplete="off"></textarea>
+                    <button id="send-btn" class="send-btn" type="button" aria-label="Send message">
+                        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2L11 13"/><path d="M22 2L15 22l-4-9-9-4 20-7z"/></svg>
+                    </button>
+                </div>
+                <div class="composer-hint">
+                    SillyLM is a small from-scratch research model. Verify important details against retrieved sources.
+                </div>
+            </footer>
+        </main>
+    </div>
+
+    <!-- Backend endpoint modal -->
+    <div id="settings-modal" class="modal-backdrop hidden">
+        <div class="modal-card">
+            <div class="modal-header">
+                <h2>Backend Endpoint</h2>
+                <button id="close-modal-btn" class="close-modal-btn" type="button" aria-label="Close">&times;</button>
+            </div>
+            <p class="modal-desc">
+                Leave blank for same-origin local serving (<code>scripts/serve.py</code>), or enter your
+                deployed Hugging Face Space URL (for example <code>https://username-sillylm-api.hf.space</code>).
+            </p>
+            <label class="field-label" for="api-url-input">API Base URL</label>
+            <input id="api-url-input" class="field-input" type="url" placeholder="https://username-sillylm-api.hf.space">
+            <div class="modal-actions">
+                <button id="reset-url-btn" class="btn-secondary" type="button">Use Default</button>
+                <button id="save-url-btn" class="btn-primary" type="button">Save &amp; Check</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="config.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>
