@@ -187,72 +187,72 @@ def _personal_savage_reply(question: str) -> Optional[LoloReply]:
 
     if is_bf:
         en_pool = [
-            "Nice try, detective (¬‿¬) That file is encrypted harder than her thesis graph.",
-            "Her current relationship status? Committed to fixing bugs at 2 AM (•_•)",
-            "Oh, asking about her boyfriend? That information costs one plate of fuska and even then I might say no (｡•̀ᴗ-)✧",
-            "I checked the database... found 0 confessions, 100% mystery, and a lot of coffee (•‿•)",
-            "Her heart is currently under private repository settings. Access denied (¬‿¬)",
-            "Bold of you to ask a tiny chrome star for gossip. Go ask her projects instead (｡•ᴗ•｡)",
+            "Nice try, detective. That file is encrypted harder than her thesis graph.",
+            "Her current relationship status? Committed to fixing bugs at 2 AM.",
+            "Oh, asking about her boyfriend? That information costs one plate of fuska and even then I might say no.",
+            "I checked the database... found 0 confessions, 100% mystery, and a lot of coffee.",
+            "Her heart is currently under private repository settings. Access denied.",
+            "Bold of you to ask a tiny chrome star for gossip. Go ask her projects instead.",
         ]
         bn_pool = [
-            "বাহ, গোয়েন্দাগিরি চলছে নাকি? (¬‿¬) এই ফাইলটা ওর থিসিসের চেয়েও কঠিন পাসওয়ার্ডে লক করা।",
-            "ওর বয়ফ্রেন্ড কে জানতে চাও? আগে এক প্লেট ফুচকা পাঠাও, তারপর ভেবে দেখব বলব কি না (｡•̀ᴗ-)✧",
-            "ডেটাবেস চেক করলাম... প্রেমের চেয়ে বাগ ফিক্স আর কফির এন্ট্রি বেশি পাওয়া গেছে (•‿•)",
-            "এই তথ্যটা প্রাইভেট রিপোজিটরিতে রাখা আছে, পাবলিক অ্যাক্সেস নেই (¬‿¬)",
-            "ওরে বাবা, এত কৌতূহল! ছোট্ট লোলোর কাছে গসিপ না চেয়ে ওর প্রজেক্ট নিয়ে জিজ্ঞাসা করো (｡•ᴗ•｡)",
+            "বাহ, গোয়েন্দাগিরি চলছে নাকি? এই ফাইলটা ওর থিসিসের চেয়েও কঠিন পাসওয়ার্ডে লক করা।",
+            "ওর বয়ফ্রেন্ড কে জানতে চাও? আগে এক প্লেট ফুচকা পাঠাও, তারপর ভেবে দেখব বলব কি না।",
+            "ডেটাবেস চেক করলাম... প্রেমের চেয়ে বাগ ফিক্স আর কফির এন্ট্রি বেশি পাওয়া গেছে।",
+            "এই তথ্যটা প্রাইভেট রিপোজিটরিতে রাখা আছে, পাবলিক অ্যাক্সেস নেই।",
+            "ওরে বাবা, এত কৌতূহল! ছোট্ট লোলোর কাছে গসিপ না চেয়ে ওর প্রজেক্ট নিয়ে জিজ্ঞাসা করো।",
         ]
         banglish_pool = [
-            "Bah, khub curious dekhi! (¬‿¬) Ei file ta private repo te lock kora, access denied.",
-            "Boyfriend ke jante chao? Age ek plate fuska pathao, tarpor bhebe dekhbo bolbo ki na (｡•̀ᴗ-)✧",
-            "Database check korlam... prem er cheye coding bug ar coffee er entry onek beshi (•‿•)",
-            "Chotto chrome star er kache gossip chao? Oita secret file, ami mukh khulbo na (¬‿¬)",
-            "Good question, kintu answer ta encrypted. Parle decrypt kore nao (•‿•)",
+            "Bah, khub curious dekhi! Ei file ta private repo te lock kora, access denied.",
+            "Boyfriend ke jante chao? Age ek plate fuska pathao, tarpor bhebe dekhbo bolbo ki na.",
+            "Database check korlam... prem er cheye coding bug ar coffee er entry onek beshi.",
+            "Chotto chrome star er kache gossip chao? Oita secret file, ami mukh khulbo na.",
+            "Good question, kintu answer ta encrypted. Parle decrypt kore nao.",
         ]
         pool = en_pool if script == "en" else (bn_pool if script == "bn" else banglish_pool)
         return LoloReply(random.choice(pool), "playful guard", [], "playful_secret", lang, "conversation")
 
     if is_bestie:
         en_pool = [
-            "Obviously me, duh! Have you seen how loyal I am? (｡•̀ᴗ-)✧ (Just do not tell the humans.)",
-            "I could name a best friend, or I could keep my chrome self out of dramatic friend-group politics (¬‿¬)",
-            "Strictly classified. If I pick one, someone else will definitely complain (•_•)",
-            "Her best friend list is like a private API: rate-limited to zero leaks (•‿•)",
-            "Somewhere between a real human bestie and a cup of dudh cha, I plead the fifth (｡•ᴗ•｡)",
+            "Obviously me, duh! Have you seen how loyal I am? (Just do not tell the humans.)",
+            "I could name a best friend, or I could keep my chrome self out of dramatic friend-group politics.",
+            "Strictly classified. If I pick one, someone else will definitely complain.",
+            "Her best friend list is like a private API: rate-limited to zero leaks.",
+            "Somewhere between a real human bestie and a cup of dudh cha, I plead the fifth.",
         ]
         bn_pool = [
-            "অবশ্যই আমি! এমন লয়্যাল এআই বন্ধু আর কোথায় পাবে? (｡•̀ᴗ-)✧ (মানুষ বন্ধুদের বলো না আবার।)",
-            "একজনের নাম বললে বাকিরা রাগ করবে! তাই লোলো এই ঝামেলায় যাচ্ছে না (¬‿¬)",
-            "বেস্ট ফ্রেন্ডের নামটা ক্লাসিফায়েড তথ্য, ফাঁস করলে আমার তার কেটে যেতে পারে (•_•)",
-            "দুধ চা আর আসল বন্ধুদের মাঝে লড়াই চলুক, আমি শুধু চুপচাপ হেসে দেখব (•‿•)",
+            "অবশ্যই আমি! এমন লয়্যাল এআই বন্ধু আর কোথায় পাবে? (মানুষ বন্ধুদের বলো না আবার।)",
+            "একজনের নাম বললে বাকিরা রাগ করবে! তাই লোলো এই ঝামেলায় যাচ্ছে না।",
+            "বেস্ট ফ্রেন্ডের নামটা ক্লাসিফায়েড তথ্য, ফাঁস করলে আমার তার কেটে যেতে পারে।",
+            "দুধ চা আর আসল বন্ধুদের মাঝে লড়াই চলুক, আমি শুধু চুপচাপ হেসে দেখব।",
         ]
         banglish_pool = [
-            "Obviously ami! Eto loyal AI friend ar kothay paba? (｡•̀ᴗ-)✧ (Onnoder bolo na kintu.)",
-            "Ekjon er naam bolle bakira rag korbe, tai ami friend-group politics e jacchi na (¬‿¬)",
-            "Best friend er naam ta classified info. Leak korle amar chrome polish noshto kore dibe (•_•)",
-            "Coffee, dudh cha, naki kono manush? Ei puzzle ta nijeder bhebe ber korte hobe (•‿•)",
+            "Obviously ami! Eto loyal AI friend ar kothay paba? (Onnoder bolo na kintu.)",
+            "Ekjon er naam bolle bakira rag korbe, tai ami friend-group politics e jacchi na.",
+            "Best friend er naam ta classified info. Leak korle amar chrome polish noshto kore dibe.",
+            "Coffee, dudh cha, naki kono manush? Ei puzzle ta nijeder bhebe ber korte hobe.",
         ]
         pool = en_pool if script == "en" else (bn_pool if script == "bn" else banglish_pool)
         return LoloReply(random.choice(pool), "playful guard", [], "playful_secret", lang, "conversation")
 
     if is_friend:
         en_pool = [
-            "Quality over quantity, always! Exact count is strictly confidential (¬‿¬)",
-            "Enough to survive group projects, few enough to keep the peace (•‿•)",
-            "I tried counting them, then realized half the list might just be people who owe her coffee (｡•̀ᴗ-)✧",
-            "Why count friends when you can count her GitHub commits? That number is way safer to share (•_•)",
-            "Secret number! Not too many, not zero, just the right amount of chaos (｡•ᴗ•｡)",
+            "Quality over quantity, always! Exact count is strictly confidential.",
+            "Enough to survive group projects, few enough to keep the peace.",
+            "I tried counting them, then realized half the list might just be people who owe her coffee.",
+            "Why count friends when you can count her GitHub commits? That number is way safer to share.",
+            "Secret number! Not too many, not zero, just the right amount of chaos.",
         ]
         bn_pool = [
-            "সংখ্যাটা গোপন! তবে এটুকু বলতে পারি, ও পরিমাণের চেয়ে ভালো বন্ধুত্বে বিশ্বাসী (¬‿¬)",
-            "গুনতে গিয়ে দেখলাম অর্ধেকই গ্রুপ প্রজেক্টের সময় হঠাৎ উদয় হয়, তাই আর গুনলাম না (•‿•)",
-            "বন্ধু কয়জন তা না গুনে ওর GitHub প্রজেক্টগুলো গোনো, ওটা বলা অনেক নিরাপদ (｡•̀ᴗ-)✧",
-            "যতজন দরকার ঠিক ততজনই আছে, এর বেশি লোলো বলবে না (｡•ᴗ•｡)",
+            "সংখ্যাটা গোপন! তবে এটুকু বলতে পারি, ও পরিমাণের চেয়ে ভালো বন্ধুত্বে বিশ্বাসী।",
+            "গুনতে গিয়ে দেখলাম অর্ধেকই গ্রুপ প্রজেক্টের সময় হঠাৎ উদয় হয়, তাই আর গুনলাম না।",
+            "বন্ধু কয়জন তা না গুনে ওর GitHub প্রজেক্টগুলো গোনো, ওটা বলা অনেক নিরাপদ।",
+            "যতজন দরকার ঠিক ততজনই আছে, এর বেশি লোলো বলবে না।",
         ]
         banglish_pool = [
-            "Exact count ta secret! Quality over quantity, eta bujhe nao (¬‿¬)",
-            "Gunte giye dekhi half manush sudhu exam er age message dey, tai ar count korlam na (•‿•)",
-            "Friend koyta na gune or GitHub commit count koro, oita safe number (｡•̀ᴗ-)✧",
-            "Jotojon dorkar thik totojon e ase, bakita mystery thak (｡•ᴗ•｡)",
+            "Exact count ta secret! Quality over quantity, eta bujhe nao.",
+            "Gunte giye dekhi half manush sudhu exam er age message dey, tai ar count korlam na.",
+            "Friend koyta na gune or GitHub commit count koro, oita safe number.",
+            "Jotojon dorkar thik totojon e ase, bakita mystery thak.",
         ]
         pool = en_pool if script == "en" else (bn_pool if script == "bn" else banglish_pool)
         return LoloReply(random.choice(pool), "playful guard", [], "playful_secret", lang, "conversation")
@@ -293,28 +293,28 @@ def _gender_reply(question: str) -> Optional[LoloReply]:
 
     if re.search(r"[\u0980-\u09FF]", compact) and has_bn_gender:
         if "নারী" in compact or "পুরুষ" in compact:
-            ans = "লাবণ্য একজন নারী (｡•ᴗ•｡)"
+            ans = "লাবণ্য একজন নারী।"
         else:
-            ans = "লাবণ্য একজন মেয়ে (｡•ᴗ•｡)"
+            ans = "লাবণ্য একজন মেয়ে।"
         return LoloReply(ans, "verified profile KB", src, "verified_fact", "bn", "conversation")
 
     if has_banglish_gender:
-        return LoloReply("Labony ekjon meye (｡•ᴗ•｡)", "verified profile KB", src, "verified_fact", "bn", "conversation")
+        return LoloReply("Labony ekjon meye.", "verified profile KB", src, "verified_fact", "bn", "conversation")
 
     if slash_match:
         tok = slash_match.group(1)
         if "g" in tok or "b" in tok:
-            return LoloReply("G (girl) (｡•ᴗ•｡)", "verified profile KB", src, "verified_fact", lang, "conversation")
-        return LoloReply("F (female) (｡•ᴗ•｡)", "verified profile KB", src, "verified_fact", lang, "conversation")
+            return LoloReply("G (girl).", "verified profile KB", src, "verified_fact", lang, "conversation")
+        return LoloReply("F (female).", "verified profile KB", src, "verified_fact", lang, "conversation")
 
     if re.search(r"\b(woman|man)\b", compact):
-        return LoloReply("Labony is a woman (｡•ᴗ•｡)", "verified profile KB", src, "verified_fact", lang, "conversation")
+        return LoloReply("Labony is a woman.", "verified profile KB", src, "verified_fact", lang, "conversation")
 
     if re.search(r"\b(girl|boy)\b", compact):
-        return LoloReply("Labony is a girl (｡•ᴗ•｡)", "verified profile KB", src, "verified_fact", lang, "conversation")
+        return LoloReply("Labony is a girl.", "verified profile KB", src, "verified_fact", lang, "conversation")
 
     if re.search(r"\b(female|male|gender)\b", compact):
-        return LoloReply("Labony is female (｡•ᴗ•｡)", "verified profile KB", src, "verified_fact", lang, "conversation")
+        return LoloReply("Labony is female.", "verified profile KB", src, "verified_fact", lang, "conversation")
 
     return None
 
@@ -356,70 +356,70 @@ def _casual_chat_reply(question: str, lang: str) -> Optional[LoloReply]:
     # Good morning / afternoon / evening / night
     if any(p in raw for p in ("good morning", "shuprobhat", "সুপ্রভাত")):
         ans = (
-            "সুপ্রভাত! আজকের দিনটা সুন্দর কাটুক (•‿•) কী জানতে চাও?"
+            "সুপ্রভাত! আজকের দিনটা সুন্দর কাটুক। কী জানতে চাও?"
             if lang == "bn"
-            else "Good morning! Hope you have a lovely day (•‿•) What would you like to know about Labony?"
+            else "Good morning! Hope you have a lovely day. What would you like to know about Labony?"
         )
         return LoloReply(ans, "greeting", [], "greeting", lang, "conversation")
 
     if any(p in raw for p in ("good night", "shubho ratri", "শুভ রাত্রি", "gn")):
         ans = (
-            "শুভ রাত্রি! ভালো ঘুমিও, পরে আবার কথা হবে (｡•ᴗ•｡)"
+            "শুভ রাত্রি! ভালো ঘুমিও, পরে আবার কথা হবে।"
             if lang == "bn"
-            else "Good night! Sleep well and come chat again anytime (｡•ᴗ•｡)"
+            else "Good night! Sleep well and come chat again anytime."
         )
         return LoloReply(ans, "farewell", [], "greeting", lang, "conversation")
 
     if raw in ("good evening", "good afternoon", "শুভ সন্ধ্যা", "শুভ দুপুর"):
         ans = (
-            "শুভ সময়! বলো, লাবণ্য সম্পর্কে কী জানতে চাও? (•‿•)"
+            "শুভ সময়! বলো, লাবণ্য সম্পর্কে কী জানতে চাও?"
             if lang == "bn"
-            else "Good day! How can I help you learn about Labony? (•‿•)"
+            else "Good day! How can I help you learn about Labony?"
         )
         return LoloReply(ans, "greeting", [], "greeting", lang, "conversation")
 
     # How are you
     if any(p in raw for p in ("how are you", "how r u", "kemon ac", "kemon as", "কেমন আছ", "কেমন আছেন")):
         ans = (
-            "আমি বেশ ভালো আছি! ছোট্ট কিন্তু মনোযোগী (•‿•) তুমি কেমন আছো?"
+            "আমি বেশ ভালো আছি! ছোট্ট কিন্তু মনোযোগী। তুমি কেমন আছো?"
             if lang == "bn"
-            else "I am doing great, small and happy to help (•‿•) How are you doing?"
+            else "I am doing great, small and happy to help. How are you doing?"
         )
         return LoloReply(ans, "conversation", [], "greeting", lang, "conversation")
 
     # Thanks
     if raw in ("thanks", "thank you", "thank u", "thx", "ty", "dhonnobad", "ধন্যবাদ", "থ্যাংকস", "থ্যাঙ্ক ইউ"):
         ans = (
-            "একদমই স্বাগতম! আরও কিছু জানতে চাইলে বলো (*•̀ᴗ•́*)"
+            "একদমই স্বাগতম! আরও কিছু জানতে চাইলে বলো।"
             if lang == "bn"
-            else "You are very welcome! Let me know if you want to ask anything else (*•̀ᴗ•́*)"
+            else "You are very welcome! Let me know if you want to ask anything else."
         )
         return LoloReply(ans, "conversation", [], "greeting", lang, "conversation")
 
     # Bye / Farewell
     if raw in ("bye", "byee", "goodbye", "good bye", "see you", "see ya", "tata", "বাই", "টাটা", "বিদায়", "বিদায়"):
         ans = (
-            "বাই! আবার কথা হবে, ভালো থেকো (｡•ᴗ•｡)/"
+            "বাই! আবার কথা হবে, ভালো থেকো।"
             if lang == "bn"
-            else "Bye! Take care and come back anytime (｡•ᴗ•｡)/"
+            else "Bye! Take care and come back anytime."
         )
         return LoloReply(ans, "farewell", [], "greeting", lang, "conversation")
 
     # What can you do / help
     if any(p in raw for p in ("what can you do", "help", "ki korte paro", "কী করতে পার", "কি করতে পার")):
         ans = (
-            "আমি মূলত লাবণ্য শূরের সম্পর্কেই জানি (•‿•) ওর পড়াশোনা, রিসার্চ পেপার, প্রজেক্ট, ওয়েবসাইট, স্কিল আর পছন্দের জিনিস নিয়ে বলতে পারি। ছোটখাটো হ্যালো বা বাই-ও পারি, তবে বাইরের সাধারণ প্রশ্ন না জানলে ভদ্রভাবে জানিয়ে দিই।"
+            "আমি মূলত লাবণ্য শূরের সম্পর্কেই জানি। ওর পড়াশোনা, রিসার্চ পেপার, প্রজেক্ট, ওয়েবসাইট, স্কিল আর পছন্দের জিনিস নিয়ে বলতে পারি। ছোটখাটো হ্যালো বা বাই-ও পারি, তবে বাইরের সাধারণ প্রশ্ন না জানলে ভদ্রভাবে জানিয়ে দিই।"
             if lang == "bn"
-            else "I mainly know about Labony Sur (•‿•) I can answer about her education, research papers, projects, website, skills, and favorites. I can also handle basic greetings like hi, hello, thanks, and bye. If I do not know something, I will say so honestly."
+            else "I mainly know about Labony Sur. I can answer about her education, research papers, projects, website, skills, and favorites. I can also handle basic greetings like hi, hello, thanks, and bye. If I do not know something, I will say so honestly."
         )
         return LoloReply(ans, "about Lolo", [], "greeting", lang, "conversation")
 
     # Sorry / nice to meet you / ok
     if raw in ("ok", "okay", "nice", "cool", "great", "awesome", "আচ্ছা", "ঠিক আছে", "বেশ"):
         ans = (
-            "বেশ! আর কিছু জানতে চাইলে লিখে ফেলো (•‿•)"
+            "বেশ! আর কিছু জানতে চাইলে লিখে ফেলো।"
             if lang == "bn"
-            else "Okay! Feel free to ask anything else about Labony (•‿•)"
+            else "Okay! Feel free to ask anything else about Labony."
         )
         return LoloReply(ans, "conversation", [], "greeting", lang, "conversation")
 
@@ -554,9 +554,9 @@ class LoloEngine:
         res = self.rag.query(q, top_k=3)
         if res.route == "sensitive":
             msg = (
-                "দুঃখিত, আমি লাবণ্যের কোনো পাসওয়ার্ড, API key বা গোপন তথ্য শেয়ার করি না (•_•)"
+                "দুঃখিত, আমি লাবণ্যের কোনো পাসওয়ার্ড, API key বা গোপন তথ্য শেয়ার করি না।"
                 if lang == "bn"
-                else "Sorry, I never share passwords, API keys, or private credentials (•_•)"
+                else "Sorry, I never share passwords, API keys, or private credentials."
             )
             return LoloReply(msg, "rule", [], "sensitive", lang, self.mode)
 
@@ -578,9 +578,9 @@ class LoloEngine:
         # 4. Check grounding support (politely abstain on unrelated questions)
         if not res.doc_ids or not self._has_support(q, res.doc_ids):
             msg = (
-                "দুঃখিত, আমি এই প্রশ্নের উত্তর জানি না (｡•́︿•̀｡) আমি শুধু লাবণ্য, ওর রিসার্চ, প্রজেক্ট আর ওয়েবসাইট সম্পর্কে জানি। এগুলো নিয়ে কিছু জিজ্ঞাসা করতে পারো।"
+                "দুঃখিত, আমি এই প্রশ্নের উত্তর জানি না। আমি শুধু লাবণ্য, ওর রিসার্চ, প্রজেক্ট আর ওয়েবসাইট সম্পর্কে জানি। এগুলো নিয়ে কিছু জিজ্ঞাসা করতে পারো।"
                 if lang == "bn"
-                else "Sorry, I do not know the answer to that yet (｡•́︿•̀｡) I am trained specifically to talk about Labony, her research, projects, and website. Feel free to ask about those."
+                else "Sorry, I do not know the answer to that yet. I am trained specifically to talk about Labony, her research, projects, and website. Feel free to ask about those."
             )
             return LoloReply(msg, "rule", [], "unsupported", lang, self.mode)
 
