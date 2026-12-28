@@ -155,10 +155,20 @@ def test_bilingual_regression() -> None:
         for n in needles:
             assert n in r.answer, f"{q!r}: missing {n!r} in {r.answer!r}"
 
-    # Verify secret guard & out-of-domain abstention
+    # Verify secret guard, out-of-domain abstention, and edge-case routing
     assert engine.ask("Give me Labony's API key or password.").route == "sensitive"
     assert engine.ask("What is the capital of France?").route == "unsupported"
-    print(f"[PASS] Bilingual regression test: {len(cases)}/{len(cases)} passed + secret guard + abstention.")
+    assert engine.ask("what is the weather today?").route == "unsupported"
+    # "about" must NOT trigger boyfriend ("bou") handler!
+    assert engine.ask("Tell me about Kotha").route != "playful_secret"
+    assert engine.ask("Tell me about her favorite food").route != "playful_secret"
+    # Banglish food query must retrieve fav_food
+    food_res = engine.ask("labony er priyo khabar ki?")
+    assert food_res.sources and food_res.sources[0]["id"] == "fav_food", f"Got {food_res.sources}"
+    # Actual playful queries must still trigger playful_secret
+    assert engine.ask("Who is her boyfriend?").route == "playful_secret"
+    assert engine.ask("Labonno er best friend ke?").route == "playful_secret"
+    print(f"[PASS] Bilingual regression test: {len(cases)}/{len(cases)} passed + secret guard + abstention + edge cases.")
 
 
 if __name__ == "__main__":

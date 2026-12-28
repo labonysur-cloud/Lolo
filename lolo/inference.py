@@ -161,29 +161,31 @@ def _personal_savage_reply(question: str) -> Optional[LoloReply]:
     lang = "en" if script == "en" else "bn"
 
     # 1. Boyfriend / love life / crush / single / marriage
-    bf_markers = (
-        "boyfriend", "boy friend", " bf ", "crush", "lover", "love life", "dating",
-        "relationship", "single", "married", "marriage", "biye", "prem", "premik",
-        "gf", "girlfriend", "bou", "jamai", "valobasha", "bhalobasha",
+    # Use word-boundary matching for Latin terms so "bou" never matches "about"!
+    bf_en_pattern = re.compile(
+        r"\b(boyfriend|boy\s+friend|bf|crush|lover|love\s+life|dating|relationship|single|married|marriage|biye|prem|premik|gf|girlfriend|bou|jamai|valobasha|bhalobasha)\b",
+        re.IGNORECASE,
+    )
+    bf_bn_markers = (
         "বয়ফ্রেন্ড", "বয়ফ্রেন্ড", "প্রেমিক", "ক্রাশ", "সিঙ্গেল", "প্রেম", "বিয়ে", "বিয়ে",
         "রিলেশনশিপ", "ভালোবাসা", "গার্লফ্রেন্ড", "জামাই",
     )
-    ql_padded = f" {re.sub(r'[^a-z0-9\u0980-\u09FF]+', ' ', ql)} "
-    is_bf = any(m in ql_padded or m in ql for m in bf_markers)
+    is_bf = bool(bf_en_pattern.search(ql)) or any(m in ql for m in bf_bn_markers)
 
     # 2. Best friend / bestie / bff
-    bestie_markers = (
-        "best friend", "bestfriend", "bestie", "bff", "closest friend", "fav friend",
-        "favorite friend", "priyo bondhu", "সেরা বন্ধু", "প্রিয় বন্ধু", "প্রিয় বন্ধু",
-        "বেস্ট ফ্রেন্ড", "বেস্টফ্রেন্ড", "বেস্টি",
+    bestie_en_pattern = re.compile(
+        r"\b(best\s+friend|bestfriend|bestie|bff|closest\s+friend|fav\s+friend|favorite\s+friend|priyo\s+bondhu)\b",
+        re.IGNORECASE,
     )
-    is_bestie = any(m in ql for m in bestie_markers)
+    bestie_bn_markers = (
+        "সেরা বন্ধু", "প্রিয় বন্ধু", "প্রিয় বন্ধু", "বেস্ট ফ্রেন্ড", "বেস্টফ্রেন্ড", "বেস্টি",
+    )
+    is_bestie = bool(bestie_en_pattern.search(ql)) or any(m in ql for m in bestie_bn_markers)
 
     # 3. How many friends / friends
-    friend_markers = (
-        "friend", "friends", "bondhu", "বন্ধু", "ফ্রেন্ড", "ফ্রেন্ডস",
-    )
-    is_friend = (not is_bestie) and any(m in ql for m in friend_markers)
+    friend_en_pattern = re.compile(r"\b(friend|friends|bondhu)\b", re.IGNORECASE)
+    friend_bn_markers = ("বন্ধু", "ফ্রেন্ড", "ফ্রেন্ডস")
+    is_friend = (not is_bestie) and (bool(friend_en_pattern.search(ql)) or any(m in ql for m in friend_bn_markers))
 
     if is_bf:
         en_pool = [
@@ -459,11 +461,18 @@ class LoloEngine:
             self.mode = "hybrid_sillyrag_transformer"
 
     def _has_support(self, question: str, doc_ids: List[str]) -> bool:
-        """Check whether retrieved docs share meaningful overlap with the question."""
+        """Check whether retrieved docs share meaningful domain overlap with the question."""
         if re.search(r"[\u0980-\u09FF]", question):
             # Allow Bengali queries when RAG returned a confident hit
             return bool(doc_ids)
-        q_toks = set(tokenize_words(expand_query(question))) - {"er", "ki", "today", "is", "are", "the"}
+        # Reject generic realtime/world-trivia words so e.g. "weather today" doesn't match "rainy weather"
+        generic_noise = {
+            "er", "ki", "today", "is", "are", "the", "weather", "temperature",
+            "forecast", "time", "date", "news", "price", "stock", "score",
+            "capital", "president", "country", "city", "year", "month", "day",
+            "tomorrow", "yesterday", "now", "right", "tell", "about", "what",
+        }
+        q_toks = set(tokenize_words(expand_query(question))) - generic_noise
         if not q_toks:
             return False
         for d in doc_ids[:3]:

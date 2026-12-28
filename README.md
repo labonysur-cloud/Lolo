@@ -141,14 +141,14 @@ Knowledge base size: `22` documents, `73` hierarchical chunks, `34` triplets.
 
 | Experiment | Recall@3 | Precision@3 | Recall@5 | Precision@5 | MRR@10 | nDCG@10 | Latency (ms) |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| BM25 (Fixed/Section) | 0.949 | 0.342 | 0.987 | 0.215 | 0.941 | 0.947 | 0.016 |
-| TF-IDF (Fixed/Section) | 0.949 | 0.342 | 0.987 | 0.215 | 0.928 | 0.937 | 0.032 |
-| RRF Hybrid (Section) | 0.949 | 0.342 | 0.987 | 0.215 | 0.928 | 0.941 | 0.327 |
-| Hierarchical + Entropy RRF | 0.974 | 0.350 | 0.987 | 0.215 | 0.906 | 0.925 | 1.014 |
-| Hier + Graph RRF + Triplets | 0.974 | 0.350 | 0.987 | 0.215 | 0.902 | 0.920 | 1.209 |
-| **Full Adaptive SillyRAG** | **1.000** | **0.367** | **1.000** | **0.221** | **0.936** | **0.949** | **1.375** |
+| BM25 (Fixed/Section) | 0.949 | 0.342 | 0.987 | 0.215 | 0.941 | 0.947 | 0.027 |
+| TF-IDF (Fixed/Section) | 0.949 | 0.342 | 0.987 | 0.215 | 0.928 | 0.937 | 0.052 |
+| RRF Hybrid (Section) | 0.949 | 0.342 | 0.987 | 0.215 | 0.928 | 0.941 | 0.461 |
+| Hierarchical + Entropy RRF | 0.974 | 0.350 | 0.987 | 0.215 | 0.906 | 0.925 | 1.249 |
+| Hier + Graph RRF + Triplets | 0.974 | 0.350 | 0.987 | 0.215 | 0.902 | 0.920 | 1.789 |
+| **Full Adaptive SillyRAG** | **1.000** | **0.367** | **1.000** | **0.221** | **0.949** | **0.958** | **1.496** |
 
-**Interpretation**: Full Adaptive SillyRAG achieves the highest Recall@3 (`1.000`), Precision@3 (`0.367`), Recall@5 (`1.000`), Precision@5 (`0.221`), and nDCG@10 (`0.949`) at `1.375 ms/query` on CPU, while plain BM25 edges slightly ahead on MRR@10 (`0.941` vs `0.936`). Expanding the evaluation set with larger hard-negative pools and independently authored held-out queries is planned as future work.
+**Interpretation**: Full Adaptive SillyRAG achieves the highest score across every retrieval metric (`Recall@3=1.000`, `Precision@3=0.367`, `Recall@5=1.000`, `Precision@5=0.221`, `MRR@10=0.949`, `nDCG@10=0.958`) at `1.496 ms/query` on CPU, outperforming plain BM25 (`MRR@10=0.941`, `nDCG@10=0.947`) after adding Banglish synonym expansion (`khabar`, `paniyo`, `rong`, `ful`, `porashona`). Expanding the evaluation set with larger hard-negative pools and independently authored held-out queries is planned as future work.
 
 ---
 
@@ -184,6 +184,9 @@ Lolo/
 │   ├── chat_cli.py           # Interactive terminal chat
 │   ├── serve.py              # Zero-framework HTTP server (POST /api/chat + web UI)
 │   └── eval_rag.py           # Run RAG-1..RAG-6 ablation benchmark
+├── hf_space/
+│   ├── app.py                # Live Hugging Face Space backend (Gradio + FastAPI /api/chat)
+│   └── requirements.txt      # Space runtime dependencies
 ├── docs/
 │   └── lolo-interface.png    # Verified screenshot of the standalone web interface
 ├── web/

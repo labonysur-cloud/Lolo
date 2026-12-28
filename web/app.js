@@ -1,33 +1,19 @@
 (() => {
     const STORAGE_KEY_MSGS = 'lolo_chat_history_v2';
-    const STORAGE_KEY_API = 'lolo_api_base_url_v1';
     const STORAGE_KEY_LANG = 'lolo_ui_lang_v1';
     const STORAGE_KEY_THEME = 'lolo_ui_theme_v1';
 
     const I18N = {
         en: {
-            brandSub: 'SillyLM + SillyRAG',
             newChat: 'New chat',
             quickPrompts: 'Quick Prompts',
-            sidebarNote: 'Lolo only knows about Labony Sur and basic greetings. If she does not know something, she will tell you honestly.',
-            endpoint: 'Endpoint',
-            clear: 'Clear',
             welcomeTitle: 'Hi, I am Lolo',
             welcomeDesc: 'I am a small personal AI built from scratch for Labony Sur. I know about her education, research papers, projects, website, skills, and favorite things, plus simple greetings like hi, hello, thanks, and bye. I do not know general world trivia, and if I cannot answer something, I will let you know politely.',
             placeholder: 'Say hi or ask about Labony...',
             composerHint: 'made by Labony Sur',
-            modalTitle: 'Backend Endpoint',
-            modalDesc: 'Leave blank for same-origin local serving (scripts/serve.py), or paste your deployed Hugging Face Space URL.',
-            apiLabel: 'API Base URL',
-            useDefault: 'Use Default',
-            saveCheck: 'Save & Check',
             copy: 'Copy',
             copied: 'Copied',
-            statusChecking: 'Checking backend...',
-            statusLive: 'Online: SillyLM + SillyRAG',
-            statusRag: 'Online: SillyRAG mode',
-            statusOffline: 'Backend offline',
-            errReach: 'Sorry, I could not reach the backend right now. Start scripts/serve.py locally or set your endpoint URL.',
+            errReach: 'Sorry, I could not reach the backend right now. Please try again in a moment.',
             capabilities: [
                 'About Labony',
                 'Projects & Work',
@@ -51,28 +37,15 @@
             ],
         },
         bn: {
-            brandSub: 'SillyLM + SillyRAG',
             newChat: 'নতুন চ্যাট',
             quickPrompts: 'দ্রুত প্রশ্ন',
-            sidebarNote: 'লোলো শুধু লাবণ্য শূর সম্পর্কে আর সাধারণ শুভেচ্ছা বিনিময় জানে। কোনো কিছু না জানলে সে ভদ্রভাবে বলে দেবে।',
-            endpoint: 'সার্ভার',
-            clear: 'মুছে ফেলুন',
             welcomeTitle: 'হ্যালো, আমি লোলো',
             welcomeDesc: 'আমি লাবণ্য শূরের জন্য একেবারে শূন্য থেকে বানানো একটি ছোট্ট ব্যক্তিগত এআই। আমি ওর পড়াশোনা, রিসার্চ পেপার, প্রজেক্ট, ওয়েবসাইট, স্কিল আর পছন্দের জিনিস সম্পর্কে জানি। পাশাপাশি হাই, হ্যালো, ধন্যবাদ বা বাই এর মতো সাধারণ কথাবার্তা বলতে পারি। কোনো প্রশ্ন না জানলে আমি ভদ্রভাবে জানিয়ে দিই।',
             placeholder: 'হাই বলো অথবা লাবণ্য সম্পর্কে জিজ্ঞাসা করো...',
             composerHint: 'made by Labony Sur',
-            modalTitle: 'ব্যাকএন্ড লিংক',
-            modalDesc: 'লোকালে চালানোর জন্য খালি রাখো (scripts/serve.py), অথবা Hugging Face Space এর URL বসাও।',
-            apiLabel: 'API Base URL',
-            useDefault: 'ডিফল্ট',
-            saveCheck: 'সংরক্ষণ করুন',
             copy: 'কপি',
             copied: 'কপি হয়েছে',
-            statusChecking: 'ব্যাকএন্ড চেক হচ্ছে...',
-            statusLive: 'অনলাইন: SillyLM + SillyRAG',
-            statusRag: 'অনলাইন: SillyRAG মোড',
-            statusOffline: 'ব্যাকএন্ড পাওয়া যায়নি',
-            errReach: 'দুঃখিত, এই মুহূর্তে ব্যাকএন্ডের সাথে যোগাযোগ করা যায়নি। scripts/serve.py চালু করো অথবা Endpoint সেট করো।',
+            errReach: 'দুঃখিত, এই মুহূর্তে ব্যাকএন্ডের সাথে যোগাযোগ করা যায়নি। একটু পরে আবার চেষ্টা করো।',
             capabilities: [
                 'লাবণ্য সম্পর্কে',
                 'প্রজেক্ট ও কাজ',
@@ -129,8 +102,6 @@
     function t(key) {
         return I18N[currentLang][key];
     }
-
-    function updateStatusText() {}
 
     function applyLanguage(lang) {
         currentLang = lang === 'bn' ? 'bn' : 'en';
@@ -198,14 +169,10 @@
                 btn.textContent = t('copy');
             }
         });
-
-        updateStatusText();
     }
 
     function getApiBase() {
-        const stored = localStorage.getItem(STORAGE_KEY_API);
-        const raw = (stored !== null ? stored : (cfg.API_BASE_URL || '')).trim();
-        return raw.replace(/\/+$/, '');
+        return (cfg.API_BASE_URL || '').trim().replace(/\/+$/, '');
     }
 
     function apiEndpoint(path) {
@@ -338,10 +305,6 @@
         thread.querySelectorAll('.msg-row').forEach((el) => el.remove());
         setWelcomeVisible(true);
         closeSidebar();
-    }
-
-    async function checkHealth() {
-        // Backend health badge removed for a cleaner minimal UI.
     }
 
     async function sendMessage(overrideText) {
