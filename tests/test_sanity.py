@@ -168,7 +168,17 @@ def test_bilingual_regression() -> None:
     # Actual playful queries must still trigger playful_secret
     assert engine.ask("Who is her boyfriend?").route == "playful_secret"
     assert engine.ask("Labonno er best friend ke?").route == "playful_secret"
-    print(f"[PASS] Bilingual regression test: {len(cases)}/{len(cases)} passed + secret guard + abstention + edge cases.")
+    # Savage baddie defense & banter
+    assert engine.ask("labony to pagol").route == "baddie_reply"
+    assert engine.ask("she is crezy").route == "baddie_reply"
+    assert engine.ask("she is bad girl").route == "baddie_reply"
+    assert engine.ask("লাবণ্য তো পাগল").route == "baddie_reply"
+    assert engine.ask("tell me a joke").route == "baddie_reply"
+    # Private per-session memory
+    hist = [{"role": "user", "content": "My name is Rafi"}]
+    assert "Rafi" in engine.ask("What is my name?", history=hist).answer
+    assert "Rafi" in engine.ask("hi", history=hist).answer
+    print(f"[PASS] Bilingual regression test: {len(cases)}/{len(cases)} passed + secret guard + abstention + baddie + memory.")
 
 
 if __name__ == "__main__":

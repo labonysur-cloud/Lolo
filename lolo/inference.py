@@ -39,6 +39,9 @@ BANGLISH_MARKERS = {
     "kivabe", "bolo", "bolbe", "ase", "ache", "hoy", "hobe", "na",
     "amar", "tomar", "priyo", "khabar", "paniyo", "ful", "rong",
     "subject", "varsity", "project", "gula", "gulo", "tar", "or", "koyta",
+    "pagol", "pagli", "faltu", "baje", "kharap", "boka", "gadha", "chagol",
+    "darun", "sundor", "banaiso", "banay", "shera", "sera", "moja", "maza",
+    "hasao", "ekta", "tumi", "ami", "naki", "chele", "meye", "naam",
 }
 
 PROJECT_LIST_ITEMS = [
@@ -258,6 +261,217 @@ def _personal_savage_reply(question: str) -> Optional[LoloReply]:
         ]
         pool = en_pool if script == "en" else (bn_pool if script == "bn" else banglish_pool)
         return LoloReply(random.choice(pool), "playful guard", [], "playful_secret", lang, "conversation")
+
+    return None
+
+
+_NAME_INTRO_EN = re.compile(
+    r"\b(?:my\s+name\s+is|i\s+am|i'm|call\s+me)\s+([A-Za-z][A-Za-z'\-]{1,24})\b",
+    re.IGNORECASE,
+)
+_NAME_INTRO_BN = re.compile(
+    r"(?:আমার\s+নাম|আমাকে\s+ডাকো)\s+([\u0980-\u09FF]{2,24})"
+)
+_NAME_INTRO_BANGLISH = re.compile(
+    r"\b(?:amar\s+naam|amar\s+nam|amake\s+dako)\s+([A-Za-z][A-Za-z'\-]{1,24})\b",
+    re.IGNORECASE,
+)
+_BAD_NAMES = {
+    "a", "an", "the", "from", "here", "back", "fine", "good", "bad", "sad",
+    "happy", "busy", "free", "tired", "sorry", "asking", "just", "very",
+    "really", "testing", "new", "your", "her", "his", "trying", "curious",
+    "interested", "looking", "ready", "confused", "lost", "done", "online",
+}
+
+
+def _extract_user_name(question: str, history: Optional[List[Dict[str, str]]] = None) -> Optional[str]:
+    """Find the visitor's own name from their current session history (private, never shared)."""
+    texts = [question]
+    if history:
+        for m in reversed(history):
+            if m.get("role") == "user":
+                texts.append(str(m.get("content", "")))
+
+    for txt in texts:
+        m = _NAME_INTRO_BN.search(txt)
+        if m:
+            return m.group(1).strip()
+        m = _NAME_INTRO_BANGLISH.search(txt)
+        if m and m.group(1).lower() not in _BAD_NAMES:
+            return m.group(1).strip().capitalize()
+        m = _NAME_INTRO_EN.search(txt)
+        if m and m.group(1).lower() not in _BAD_NAMES:
+            return m.group(1).strip().capitalize()
+    return None
+
+
+def _user_memory_reply(question: str, history: Optional[List[Dict[str, str]]] = None) -> Optional[LoloReply]:
+    """Private per-session memory: remembers and recalls the visitor's own name."""
+    raw = question.strip()
+    ql = raw.lower()
+    script = _reply_script(raw)
+    lang = "en" if script == "en" else "bn"
+
+    # Ask: "What is my name?" / "amar naam ki?" / "আমার নাম কী?"
+    asks_name = (
+        bool(re.search(r"\b(what\s+is\s+my\s+name|what's\s+my\s+name|who\s+am\s+i|do\s+you\s+remember\s+my\s+name|amar\s+naam\s+ki|amar\s+nam\s+ki)\b", ql))
+        or any(k in ql for k in ("আমার নাম কী", "আমার নাম কি", "আমি কে", "আমার নাম মনে আছে"))
+    )
+    if asks_name:
+        name = _extract_user_name("", history)
+        if name:
+            ans = (
+                f"হ্যাঁ, মনে আছে। তোমার নাম {name}।"
+                if script == "bn"
+                else (
+                    f"Haan, mone ache! Tomar naam {name}."
+                    if script == "banglish"
+                    else f"Yes, I remember you. Your name is {name}."
+                )
+            )
+        else:
+            ans = (
+                "তুমি এখনো তোমার নাম বলোনি। চাইলে এখনই বলতে পারো, আমি শুধু এই চ্যাটেই মনে রাখব।"
+                if script == "bn"
+                else (
+                    "Tumi ekhono tomar naam bolo ni. Chaile bolo, ami sudhu ei chat e mone rakhbo."
+                    if script == "banglish"
+                    else "You have not told me your name yet. Tell me and I will remember it privately in this chat."
+                )
+            )
+        return LoloReply(ans, "private chat memory", [], "memory", lang, "conversation")
+
+    # Introduce: "My name is X" / "amar naam X" / "আমার নাম X"
+    intro_name = _extract_user_name(raw, None)
+    if intro_name and (
+        re.search(r"\b(my\s+name\s+is|call\s+me|amar\s+naam|amar\s+nam|amake\s+dako)\b", ql)
+        or "আমার নাম" in ql
+        or "আমাকে ডাকো" in ql
+    ):
+        ans = (
+            f"চেনা হয়ে ভালো লাগল, {intro_name}। আমি এই চ্যাটে তোমার নাম মনে রাখব (অন্য কেউ এটা দেখতে পাবে না)।"
+            if script == "bn"
+            else (
+                f"Nice to meet you, {intro_name}! Tomar naam ei chat e private vabe mone rakhlam."
+                if script == "banglish"
+                else f"Nice to meet you, {intro_name}. I will remember your name privately in this chat."
+            )
+        )
+        return LoloReply(ans, "private chat memory", [], "memory", lang, "conversation")
+
+    return None
+
+
+def _savage_baddie_reply(question: str) -> Optional[LoloReply]:
+    """
+    Classy, witty, savage-baddie responses for:
+      - insults / teasing about Labony (pagol, crazy, crezy, bad girl, faltu, ugly, stupid, etc.)
+      - jokes / laughter / roasting banter
+      - compliments / praise
+    Strictly clean (no slurs/profanity), no Unicode emojis, no big dashes.
+    """
+    ql = question.lower().strip()
+    script = _reply_script(question)
+    lang = "en" if script == "en" else "bn"
+
+    # 1. Insults / trash-talk / rude teasing (about Labony OR Lolo)
+    insult_en = re.compile(
+        r"\b(crazy|crezy|crzy|mad|pagol|psycho|mental|stupid|idiot|dumb|fool|bad\s+girl|worst|ugly|fake|loser|boring|trash|nonsense|useless|cringe|arrogant|rude|annoying|mean|selfish|noob|faltu|baje|bezzat|kharap|kharaap|beyadob|boka|gadha|chagol|olosh|hingsha|jealous|overrated|hate|sucks|suck|shut\s+up)\b",
+        re.IGNORECASE,
+    )
+    insult_bn = (
+        "পাগল", "পাগলি", "খারাপ", "ফালতু", "বাজে", "বোকা", "গাধা", "ছাগল",
+        "বেয়াদব", "বেয়াদব", "হিংসা", "বোরিং", "কুৎসিত", "বিরক্তিকর", "ঘৃণা",
+        "চুপ কর", "ফেক", "লুজার", "অলস", "খারাপ মেয়ে", "খারাপ মেয়ে",
+    )
+    if insult_en.search(ql) or any(m in ql for m in insult_bn):
+        # Differentiate light "pagol/crazy" teasing vs harsher insults slightly in tone, all classy & sharp!
+        en_pool = [
+            "Crazy? She built a Transformer from scratch while you are typing comments to a chatbot. Priorities.",
+            "Funny how people call ambitious girls 'bad' or 'crazy' the second they cannot keep up with them.",
+            "Careful, your jealousy is showing. She is busy shipping code, publishing papers, and minding her business.",
+            "If building her own AI from zero makes her crazy, then honestly, normal sounds really boring.",
+            "You came all the way to her own AI just to throw shade? Rent-free behavior, truly.",
+            "Not everyone can handle a girl with a brain, a backbone, and a GitHub commit streak. Stay pressed.",
+            "I am a tiny 11M-parameter model and even I know that take is embarrassingly weak. Try again.",
+            "Bad girl? Please, she writes cleaner code than half the people trying to judge her.",
+        ]
+        bn_pool = [
+            "পাগল? যে মেয়ে শূন্য থেকে নিজের এআই বানিয়ে ফেলে, তাকে পাগল বলার আগে নিজের যোগ্যতাটা একটু চেক করে নিও।",
+            "এত হিংসা ভালো না। ও নিজের কাজ, রিসার্চ আর কোড নিয়ে ব্যস্ত, অন্যের ফালতু কথায় ওর সময় নেই।",
+            "বাহ, ওর নিজের বানানো এআই-তে এসেই ওর নামে কথা! এর চেয়ে বড় ফ্যান কে আর আছে?",
+            "খারাপ মেয়ে বললেই তো হলো না, ওর মতো কনফিডেন্ট আর স্কিলফুল হলে তারপর সমালোচনা করতে এসো।",
+            "আমি মাত্র ১১ মিলিয়ন প্যারামিটারের মডেল হয়েও বুঝতে পারছি এই কথাটার কোনো ওজন নেই। ভালো কিছু নিয়ে এসো।",
+            "সবাই সফল আর স্বাধীন মেয়েদের সহ্য করতে পারে না, তাই এসব বলে মন শান্ত করে। কোনো ব্যাপার না।",
+        ]
+        banglish_pool = [
+            "Pagol? Je meye zero theke nijer AI banay, take judge korar age nijer GitHub ta ektu check kore nio.",
+            "Eto hingsha bhalo na. O nijer research, code ar career niye busy, faltu kothay time nei.",
+            "Or nijer AI te eshei or name kotha boltaso? Fan behavior, truly iconic.",
+            "Bad girl naki just tomader reach er baire? Difference ta bujhe kotha bolo.",
+            "Chotto 11M model hoyeo bujhtesi tomar argument er kono weight nei. Better comeback niye esho.",
+            "Ambitious meye dekhle oneker e problem hoy. Stay pressed, Labony is busy winning.",
+        ]
+        pool = en_pool if script == "en" else (bn_pool if script == "bn" else banglish_pool)
+        return LoloReply(random.choice(pool), "baddie guard", [], "baddie_reply", lang, "conversation")
+
+    # 2. Jokes / funny banter / laughter
+    joke_en = re.compile(
+        r"\b(joke|jokes|roast|funny|haha|hahaha|hehe|lol|lmao|rofl|comedy|hasao|moja|maza|paglami)\b",
+        re.IGNORECASE,
+    )
+    joke_bn = ("জোক", "জোকস", "মজা", "হাসাও", "হাহা", "হিহি", "কৌতুক", "রোস্ট")
+    if joke_en.search(ql) or any(m in ql for m in joke_bn):
+        en_pool = [
+            "Why did the mini Transformer go to therapy? Too many attention heads, still could not focus.",
+            "My humor is like my parameter count: small, sharp, and unexpectedly accurate.",
+            "Here is a joke: people who push straight to main on Friday night without running tests.",
+            "I tried to tell a joke about gradients, but it vanished halfway through.",
+            "Laughing in binary right now. Do you want another one or a fact about Labony?",
+        ]
+        bn_pool = [
+            "একটা ছোট্ট জোক শোনো: মিনি ট্রান্সফরমার থেরাপিতে গেছে কেন? কারণ ওর অনেকগুলো অ্যাটেনশন হেড, তবুও মনোযোগ দিতে পারে না।",
+            "আমার জোকসও আমার সাইজের মতোই ছোট কিন্তু শার্প। আরেকটা শুনবে?",
+            "সবচেয়ে বড় মজা কী জানো? টেস্ট না করে শুক্রবার রাতে সরাসরি main ব্রাঞ্চে push করা।",
+            "হাসতে থাকো! মন ভালো থাকলে কোডও ভালো চলে।",
+        ]
+        banglish_pool = [
+            "Mini Transformer therapy te gese keno? Onek attention head, tobuo focus korte pare na.",
+            "Shobcheye boro joke: test na kore direct main branch e push kore 'it works on my machine' bola.",
+            "Amar sense of humor amar model size er motoi choto, kintu punch ta sharp.",
+            "Haha, vibe ta bhalo! Aro kichu funny bolo naki Labony er project niye janba?",
+        ]
+        pool = en_pool if script == "en" else (bn_pool if script == "bn" else banglish_pool)
+        return LoloReply(random.choice(pool), "playful banter", [], "baddie_reply", lang, "conversation")
+
+    # 3. Compliments / hype
+    praise_en = re.compile(
+        r"\b(smart|genius|queen|baddie|icon|iconic|legend|talented|brilliant|cute|pretty|beautiful|gorgeous|amazing|awesome|cool|slay|fire|goat|proud|respect|inspiring|sundor|shera|sera|darun|valobashi|bhalobashi|love\s+you|love\s+her|best\s+ai|good\s+bot|good\s+girl)\b",
+        re.IGNORECASE,
+    )
+    praise_bn = (
+        "সুন্দর", "দারুণ", "সেরা", "ভালোবাসি", "কিউট", "স্মার্ট", "জিনিয়াস",
+        "জিনিয়াস", "অসাধারণ", "ভালো এআই", "লক্ষ্মী", "ভালো লাগল", "সাবাশ",
+    )
+    if praise_en.search(ql) or any(m in ql for m in praise_bn):
+        en_pool = [
+            "Obviously. Built different, trained from scratch, and unbothered.",
+            "Thank you, good taste detected. I will pass the hype straight to Labony.",
+            "We know, we know, but hearing it still hits right. Appreciate you.",
+            "Iconic recognizes iconic. Ask me about her research if you want even more reasons to be impressed.",
+        ]
+        bn_pool = [
+            "ধন্যবাদ! বোঝা যাচ্ছে তোমার রুচি বেশ ভালো। লাবণ্য শুনলে খুশি হবে।",
+            "অবশ্যই, শূন্য থেকে বানানো জিনিসের আলাদা একটা ভাইব থাকে। আরও কিছু জানতে চাও?",
+            "এত প্রশংসা! লোলোর তো ক্রোম চকচক করছে এখন।",
+        ]
+        banglish_pool = [
+            "Obviously! Zero theke banano, alada ekta vibe to thakbei.",
+            "Thank you, tomar taste bhalo ase. Labony shunle khushi hobe.",
+            "Shotti kotha bolte, eta shune amar chrome polish aro shine kortese.",
+        ]
+        pool = en_pool if script == "en" else (bn_pool if script == "bn" else banglish_pool)
+        return LoloReply(random.choice(pool), "playful banter", [], "baddie_reply", lang, "conversation")
 
     return None
 
@@ -569,15 +783,29 @@ class LoloEngine:
             )
             return LoloReply(msg, "rule", [], "sensitive", lang, self.mode)
 
-        # 2. Basic casual conversation (greetings, thanks, bye, help)
+        # 2. Private per-session user memory (name intro / recall, never shared across users)
+        mem = _user_memory_reply(q_raw, history)
+        if mem is not None:
+            return LoloReply(mem.answer, mem.source_label, [], mem.route, mem.language, self.mode)
+
+        # 2a. Basic casual conversation (greetings, thanks, bye, help)
         casual = _casual_chat_reply(q_raw, lang)
         if casual is not None:
-            return LoloReply(casual.answer, casual.source_label, [], "greeting", lang, self.mode)
+            user_name = _extract_user_name("", history)
+            ans = casual.answer
+            if user_name and q_raw.lower().strip("!?.,।~ ") in {"hi", "hello", "hey", "হ্যালো", "হাই"}:
+                ans = ans.replace("Hi! I am Lolo", f"Hi {user_name}! I am Lolo")
+            return LoloReply(ans, casual.source_label, [], "greeting", lang, self.mode)
 
         # 2b. Playful / savage random replies for friends, best friend, boyfriend/love life
         playful = _personal_savage_reply(q_raw)
         if playful is not None:
             return LoloReply(playful.answer, playful.source_label, [], playful.route, playful.language, self.mode)
+
+        # 2c. Classy savage baddie replies for insults, jokes/banter, and compliments
+        baddie = _savage_baddie_reply(q_raw)
+        if baddie is not None:
+            return LoloReply(baddie.answer, baddie.source_label, [], baddie.route, baddie.language, self.mode)
 
         # 3. Verified bilingual fact handlers (12/12 regression-tested!)
         verified = self._verified_handler(q, lang)
