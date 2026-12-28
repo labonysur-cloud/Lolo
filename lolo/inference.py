@@ -45,6 +45,7 @@ BANGLISH_MARKERS = {
 }
 
 PROJECT_LIST_ITEMS = [
+    "Lolo (From-Scratch Personal AI: SillyLM + SillyRAG v1.0)",
     "Histopathological Image Classification (LC25000)",
     "Kotha (v0.2) Programming Language",
     "Tingo-Bingo Pet Social Network",
@@ -113,6 +114,7 @@ def _is_projects_list_question(q: str) -> bool:
         "kotha", "tingo", "scribbleee", "cosmic", "linkieee", "wiki",
         "gesture", "my store", "mystore", "reviewreply", "case011",
         "cupid", "flying bird", "lc25000", "histopath", "security hardening",
+        "lolo", "sillylm", "sillyrag", "লোলো",
     )
     return not any(s in ql for s in specific)
 
@@ -640,14 +642,31 @@ def _casual_chat_reply(question: str, lang: str) -> Optional[LoloReply]:
         )
         return LoloReply(ans, "farewell", [], "greeting", lang, "conversation")
 
-    # What can you do / help
-    if any(p in raw for p in ("what can you do", "help", "ki korte paro", "কী করতে পার", "কি করতে পার")):
-        ans = (
-            "আমি মূলত লাবণ্য শূরের সম্পর্কেই জানি। ওর পড়াশোনা, রিসার্চ পেপার, প্রজেক্ট, ওয়েবসাইট, স্কিল আর পছন্দের জিনিস নিয়ে বলতে পারি। ছোটখাটো হ্যালো বা বাই-ও পারি, তবে বাইরের সাধারণ প্রশ্ন না জানলে ভদ্রভাবে জানিয়ে দিই।"
-            if lang == "bn"
-            else "I mainly know about Labony Sur. I can answer about her education, research papers, projects, website, skills, and favorites. I can also handle basic greetings like hi, hello, thanks, and bye. If I do not know something, I will say so honestly."
-        )
-        return LoloReply(ans, "about Lolo", [], "greeting", lang, "conversation")
+    # What can you do / what do you do / what are you doing / help
+    if any(p in raw for p in (
+        "what can you do", "what do you do", "what you do", "what u do",
+        "what you can do", "what are you doing", "what r u doing", "whats your job",
+        "what is your job", "what is your purpose", "your role", "how can you help",
+        "help", "tumi ki koro", "tmi ki koro", "ki koro", "tumi ki korco", "tumi ki korcho",
+        "ki korte paro", "tomar kaj ki", "tomar kaj kee",
+        "তুমি কি কর", "তুমি কী কর", "তুমি কি করো", "তুমি কী করো",
+        "তুমি কি করছ", "তুমি কী করছ", "তুমি কি করছো", "তুমি কী করছো",
+        "কী করতে পার", "কি করতে পার", "তোমার কাজ কি", "তোমার কাজ কী",
+    )):
+        if any(p in raw for p in ("what are you doing", "what r u doing", "tumi ki korco", "tumi ki korcho", "কি করছ", "কী করছ")):
+            ans = (
+                "আমি এখন তোমার সাথে কথা বলছি আর লাবণ্য শূর সম্পর্কে কোনো প্রশ্ন থাকলে উত্তর দেওয়ার জন্য অপেক্ষা করছি। আমি নিজেই লাবণ্যের শূন্য থেকে বানানো একটি এন্ড-টু-এন্ড এআই প্রজেক্ট (SillyLM + SillyRAG v1.0)। ওর পড়াশোনা, রিসার্চ, প্রজেক্ট বা আমাকে কীভাবে বানানো হয়েছে জানতে চাইতে পারো।"
+                if lang == "bn"
+                else "Right now I am chatting with you and ready to answer questions about Labony Sur. I am also one of Labony's own end-to-end AI projects, built from scratch with zero external LLM APIs (SillyLM + SillyRAG v1.0). Feel free to ask about her research, projects, education, or how I was built."
+            )
+        else:
+            ans = (
+                "আমি লোলো, লাবণ্য শূরের নিজের বানানো একটি এন্ড-টু-এন্ড পার্সোনাল এআই প্রজেক্ট। আমাকে কোনো এক্সটার্নাল এপিআই বা প্রিট্রেইনড মডেল ছাড়াই শূন্য থেকে তৈরি করা হয়েছে (SillyLM 11.02M ট্রান্সফরমার, কাস্টম বাইট-লেভেল BPE টোকেনাইজার এবং SillyRAG v1.0)। আমি লাবণ্যের পড়াশোনা, রিসার্চ পেপার, প্রজেক্ট, স্কিল ও আমার নিজের আর্কিটেকচার সম্পর্কে বলতে পারি, পাশাপাশি সাধারণ কথাবার্তাও পারি। কোনো প্রশ্ন না জানলে ভদ্রভাবে স্বীকার করে নিই।"
+                if lang == "bn"
+                else "I am Lolo, Labony Sur's end-to-end personal AI project built from scratch with zero external LLM APIs and zero pretrained weights (SillyLM 11.02M Transformer, custom Byte-Level BPE tokenizer, and SillyRAG v1.0). I answer questions about Labony's education, research papers, projects (including myself), skills, and website, plus basic greetings. If I cannot answer something, I will say so honestly."
+            )
+        src = [{"id": "lolo_identity", "title": "About Lolo AI", "score": 1.0}]
+        return LoloReply(ans, "about Lolo", src, "greeting", lang, "conversation")
 
     # Sorry / nice to meet you / ok
     if raw in ("ok", "okay", "nice", "cool", "great", "awesome", "আচ্ছা", "ঠিক আছে", "বেশ"):
@@ -746,6 +765,21 @@ class LoloEngine:
             )
             src = [{"id": "education", "title": self.rag.docs.get("education", {}).get("title", "Education & Academics"), "score": 1.0}]
             return LoloReply(ans, "verified education KB", src, "verified_fact", lang, self.mode)
+
+        q_low = question.lower().strip()
+        if any(p in q_low for p in (
+            "about lolo", "lolo project", "how was lolo built", "how were you built",
+            "who built you", "who made you", "what is lolo", "tell me about yourself",
+            "about yourself", "তুমি কীভাবে তৈরি", "তোমাকে কে বানিয়েছে", "তোমাকে কে বানিয়েছে",
+            "লোলো কী", "লোলো কি", "লোলো প্রজেক্ট",
+        )):
+            ans = (
+                "লোলো হলো লাবণ্য শূরের শূন্য থেকে বানানো একটি এন্ড-টু-এন্ড পার্সোনাল এআই প্রজেক্ট। কোনো এক্সটার্নাল এপিআই বা প্রিট্রেইনড মডেল ছাড়াই এতে রয়েছে 4,096 ভোকাবুলারির কাস্টম UTF-8 Byte-Level BPE টোকেনাইজার, 11,015,040 প্যারামিটারের SillyLM ডিকোডার-অনলি ট্রান্সফরমার (6 লেয়ার, 6Q/2KV GQA, RoPE, RMSNorm, SwiGLU 1024, KV cache, weight tying) এবং পিওর-পাইথন SillyRAG v1.0 রিট্রিভাল ইঞ্জিন (BM25, TF-IDF, char 3-gram RRF ও 34টি নলেজ গ্রাফ ট্রিপ্লেট)। ওয়েব অ্যাপটি Cloudflare Workers-এ, ব্যাকএন্ড Hugging Face Space-এ (CPU), এবং মডেল ওয়েট Labony/Lolo-তে ফ্রি হোস্ট করা।"
+                if lang == "bn"
+                else "Lolo is Labony Sur's end-to-end personal AI project built from scratch with zero external LLM APIs and zero pretrained weights. It combines a custom 4,096-vocab UTF-8 Byte-Level BPE tokenizer, SillyLM (an 11,015,040-parameter decoder-only Transformer with 6 layers, 6Q/2KV GQA, RoPE, RMSNorm, SwiGLU 1024, KV cache, and weight tying trained on a Kaggle Tesla T4), and SillyRAG v1.0 (pure-Python BM25, TF-IDF, char 3-gram RRF, hierarchical chunking, and a 34-triplet graph). The frontend runs on Cloudflare Workers, the stateless CPU API on Hugging Face Spaces, and weights are hosted publicly at Labony/Lolo."
+            )
+            src = [{"id": "lolo_identity", "title": "About Lolo AI", "score": 1.0}]
+            return LoloReply(ans, "verified project KB", src, "verified_fact", lang, self.mode)
 
         if _is_projects_list_question(question):
             bullets = "\n".join(f"- {name}" for name in PROJECT_LIST_ITEMS)
