@@ -10,6 +10,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from pathlib import Path
+import random
 import re
 from typing import Dict, List, Optional
 
@@ -33,11 +34,11 @@ except ImportError:
 
 
 BANGLISH_MARKERS = {
-    "ki", "koto", "kothay", "kothai", "keno", "kon", "kake", "kar",
+    "ki", "koto", "kothay", "kothai", "keno", "kon", "kake", "kar", "ke", "er",
     "porashona", "pora", "pore", "poren", "koren", "kore", "korche",
     "kivabe", "bolo", "bolbe", "ase", "ache", "hoy", "hobe", "na",
     "amar", "tomar", "priyo", "khabar", "paniyo", "ful", "rong",
-    "subject", "varsity", "project", "gula", "gulo", "tar", "or",
+    "subject", "varsity", "project", "gula", "gulo", "tar", "or", "koyta",
 }
 
 PROJECT_LIST_ITEMS = [
@@ -113,12 +114,150 @@ def _is_projects_list_question(q: str) -> bool:
     return not any(s in ql for s in specific)
 
 
+_NAME_ALIAS_RE = re.compile(
+    r"(?<!labony )\b(labonno|labonnya|labonyo|laboni|labonysur|sur)\b",
+    re.IGNORECASE,
+)
+
+
+def _normalize_labony_aliases(question: str) -> str:
+    """Normalize alternate spellings/nicknames like 'Labonno' or standalone 'Sur' to 'Labony Sur'."""
+    out = _NAME_ALIAS_RE.sub("Labony Sur", question)
+    out = out.replace("লাবনো", "লাবণ্য").replace("লাবন্যা", "লাবণ্য")
+    return out
+
+
+def _reply_script(question: str) -> str:
+    """Return 'bn' for Bengali Unicode, 'banglish' for romanized Bangla, or 'en' for English."""
+    if re.search(r"[\u0980-\u09FF]", question):
+        return "bn"
+    words = set(re.findall(r"[a-z]+", question.lower()))
+    if words & BANGLISH_MARKERS:
+        return "banglish"
+    return "en"
+
+
 def _is_about_labony_query(q: str) -> bool:
     raw = q.lower().strip("!?.,।~ ")
     return raw in {
-        "labony", "labony sur", "about labony", "tell me about labony",
-        "লাবণ্য", "লাবণ্য শূর", "লাবণ্য সম্পর্কে", "লাবণ্য কে", "লাবণ্য শূর কে",
+        "labony", "labony sur", "labonno", "labonno sur", "labonnya", "labonyo", "laboni", "sur",
+        "about labony", "about labonno", "about sur",
+        "tell me about labony", "tell me about labonno", "tell me about sur",
+        "who is labony", "who is labony sur", "who is labonno", "who is sur",
+        "labony ke", "labonno ke", "sur ke", "labony sur ke",
+        "লাবণ্য", "লাবনো", "লাবন্যা", "শূর", "লাবণ্য শূর",
+        "লাবণ্য সম্পর্কে", "লাবণ্য কে", "লাবণ্য শূর কে", "শূর কে",
     }
+
+
+def _personal_savage_reply(question: str) -> Optional[LoloReply]:
+    """
+    Playful, savage, cute, clever random replies for nosy questions about
+    Labony's friends count, best friend, or boyfriend/love life.
+    Never reveals names or numbers directly. No Unicode emojis, no big dashes.
+    """
+    ql = question.lower().strip()
+    script = _reply_script(question)
+    lang = "en" if script == "en" else "bn"
+
+    # 1. Boyfriend / love life / crush / single / marriage
+    bf_markers = (
+        "boyfriend", "boy friend", " bf ", "crush", "lover", "love life", "dating",
+        "relationship", "single", "married", "marriage", "biye", "prem", "premik",
+        "gf", "girlfriend", "bou", "jamai", "valobasha", "bhalobasha",
+        "বয়ফ্রেন্ড", "বয়ফ্রেন্ড", "প্রেমিক", "ক্রাশ", "সিঙ্গেল", "প্রেম", "বিয়ে", "বিয়ে",
+        "রিলেশনশিপ", "ভালোবাসা", "গার্লফ্রেন্ড", "জামাই",
+    )
+    ql_padded = f" {re.sub(r'[^a-z0-9\u0980-\u09FF]+', ' ', ql)} "
+    is_bf = any(m in ql_padded or m in ql for m in bf_markers)
+
+    # 2. Best friend / bestie / bff
+    bestie_markers = (
+        "best friend", "bestfriend", "bestie", "bff", "closest friend", "fav friend",
+        "favorite friend", "priyo bondhu", "সেরা বন্ধু", "প্রিয় বন্ধু", "প্রিয় বন্ধু",
+        "বেস্ট ফ্রেন্ড", "বেস্টফ্রেন্ড", "বেস্টি",
+    )
+    is_bestie = any(m in ql for m in bestie_markers)
+
+    # 3. How many friends / friends
+    friend_markers = (
+        "friend", "friends", "bondhu", "বন্ধু", "ফ্রেন্ড", "ফ্রেন্ডস",
+    )
+    is_friend = (not is_bestie) and any(m in ql for m in friend_markers)
+
+    if is_bf:
+        en_pool = [
+            "Nice try, detective (¬‿¬) That file is encrypted harder than her thesis graph.",
+            "Her current relationship status? Committed to fixing bugs at 2 AM (•_•)",
+            "Oh, asking about her boyfriend? That information costs one plate of fuska and even then I might say no (｡•̀ᴗ-)✧",
+            "I checked the database... found 0 confessions, 100% mystery, and a lot of coffee (•‿•)",
+            "Her heart is currently under private repository settings. Access denied (¬‿¬)",
+            "Bold of you to ask a tiny chrome star for gossip. Go ask her projects instead (｡•ᴗ•｡)",
+        ]
+        bn_pool = [
+            "বাহ, গোয়েন্দাগিরি চলছে নাকি? (¬‿¬) এই ফাইলটা ওর থিসিসের চেয়েও কঠিন পাসওয়ার্ডে লক করা।",
+            "ওর বয়ফ্রেন্ড কে জানতে চাও? আগে এক প্লেট ফুচকা পাঠাও, তারপর ভেবে দেখব বলব কি না (｡•̀ᴗ-)✧",
+            "ডেটাবেস চেক করলাম... প্রেমের চেয়ে বাগ ফিক্স আর কফির এন্ট্রি বেশি পাওয়া গেছে (•‿•)",
+            "এই তথ্যটা প্রাইভেট রিপোজিটরিতে রাখা আছে, পাবলিক অ্যাক্সেস নেই (¬‿¬)",
+            "ওরে বাবা, এত কৌতূহল! ছোট্ট লোলোর কাছে গসিপ না চেয়ে ওর প্রজেক্ট নিয়ে জিজ্ঞাসা করো (｡•ᴗ•｡)",
+        ]
+        banglish_pool = [
+            "Bah, khub curious dekhi! (¬‿¬) Ei file ta private repo te lock kora, access denied.",
+            "Boyfriend ke jante chao? Age ek plate fuska pathao, tarpor bhebe dekhbo bolbo ki na (｡•̀ᴗ-)✧",
+            "Database check korlam... prem er cheye coding bug ar coffee er entry onek beshi (•‿•)",
+            "Chotto chrome star er kache gossip chao? Oita secret file, ami mukh khulbo na (¬‿¬)",
+            "Good question, kintu answer ta encrypted. Parle decrypt kore nao (•‿•)",
+        ]
+        pool = en_pool if script == "en" else (bn_pool if script == "bn" else banglish_pool)
+        return LoloReply(random.choice(pool), "playful guard", [], "playful_secret", lang, "conversation")
+
+    if is_bestie:
+        en_pool = [
+            "Obviously me, duh! Have you seen how loyal I am? (｡•̀ᴗ-)✧ (Just do not tell the humans.)",
+            "I could name a best friend, or I could keep my chrome self out of dramatic friend-group politics (¬‿¬)",
+            "Strictly classified. If I pick one, someone else will definitely complain (•_•)",
+            "Her best friend list is like a private API: rate-limited to zero leaks (•‿•)",
+            "Somewhere between a real human bestie and a cup of dudh cha, I plead the fifth (｡•ᴗ•｡)",
+        ]
+        bn_pool = [
+            "অবশ্যই আমি! এমন লয়্যাল এআই বন্ধু আর কোথায় পাবে? (｡•̀ᴗ-)✧ (মানুষ বন্ধুদের বলো না আবার।)",
+            "একজনের নাম বললে বাকিরা রাগ করবে! তাই লোলো এই ঝামেলায় যাচ্ছে না (¬‿¬)",
+            "বেস্ট ফ্রেন্ডের নামটা ক্লাসিফায়েড তথ্য, ফাঁস করলে আমার তার কেটে যেতে পারে (•_•)",
+            "দুধ চা আর আসল বন্ধুদের মাঝে লড়াই চলুক, আমি শুধু চুপচাপ হেসে দেখব (•‿•)",
+        ]
+        banglish_pool = [
+            "Obviously ami! Eto loyal AI friend ar kothay paba? (｡•̀ᴗ-)✧ (Onnoder bolo na kintu.)",
+            "Ekjon er naam bolle bakira rag korbe, tai ami friend-group politics e jacchi na (¬‿¬)",
+            "Best friend er naam ta classified info. Leak korle amar chrome polish noshto kore dibe (•_•)",
+            "Coffee, dudh cha, naki kono manush? Ei puzzle ta nijeder bhebe ber korte hobe (•‿•)",
+        ]
+        pool = en_pool if script == "en" else (bn_pool if script == "bn" else banglish_pool)
+        return LoloReply(random.choice(pool), "playful guard", [], "playful_secret", lang, "conversation")
+
+    if is_friend:
+        en_pool = [
+            "Quality over quantity, always! Exact count is strictly confidential (¬‿¬)",
+            "Enough to survive group projects, few enough to keep the peace (•‿•)",
+            "I tried counting them, then realized half the list might just be people who owe her coffee (｡•̀ᴗ-)✧",
+            "Why count friends when you can count her GitHub commits? That number is way safer to share (•_•)",
+            "Secret number! Not too many, not zero, just the right amount of chaos (｡•ᴗ•｡)",
+        ]
+        bn_pool = [
+            "সংখ্যাটা গোপন! তবে এটুকু বলতে পারি, ও পরিমাণের চেয়ে ভালো বন্ধুত্বে বিশ্বাসী (¬‿¬)",
+            "গুনতে গিয়ে দেখলাম অর্ধেকই গ্রুপ প্রজেক্টের সময় হঠাৎ উদয় হয়, তাই আর গুনলাম না (•‿•)",
+            "বন্ধু কয়জন তা না গুনে ওর GitHub প্রজেক্টগুলো গোনো, ওটা বলা অনেক নিরাপদ (｡•̀ᴗ-)✧",
+            "যতজন দরকার ঠিক ততজনই আছে, এর বেশি লোলো বলবে না (｡•ᴗ•｡)",
+        ]
+        banglish_pool = [
+            "Exact count ta secret! Quality over quantity, eta bujhe nao (¬‿¬)",
+            "Gunte giye dekhi half manush sudhu exam er age message dey, tai ar count korlam na (•‿•)",
+            "Friend koyta na gune or GitHub commit count koro, oita safe number (｡•̀ᴗ-)✧",
+            "Jotojon dorkar thik totojon e ase, bakita mystery thak (｡•ᴗ•｡)",
+        ]
+        pool = en_pool if script == "en" else (bn_pool if script == "bn" else banglish_pool)
+        return LoloReply(random.choice(pool), "playful guard", [], "playful_secret", lang, "conversation")
+
+    return None
 
 
 def _is_doi_question(q: str) -> bool:
@@ -344,8 +483,9 @@ class LoloEngine:
         max_new_tokens: int = 220,
         temperature: float = 0.25,
     ) -> LoloReply:
-        q = question.strip()
-        lang = detect_language(q)
+        q_raw = question.strip()
+        lang = detect_language(q_raw)
+        q = _normalize_labony_aliases(q_raw)
 
         # 1. Secret guard
         res = self.rag.query(q, top_k=3)
@@ -358,9 +498,14 @@ class LoloEngine:
             return LoloReply(msg, "rule", [], "sensitive", lang, self.mode)
 
         # 2. Basic casual conversation (greetings, thanks, bye, help)
-        casual = _casual_chat_reply(q, lang)
+        casual = _casual_chat_reply(q_raw, lang)
         if casual is not None:
             return LoloReply(casual.answer, casual.source_label, [], "greeting", lang, self.mode)
+
+        # 2b. Playful / savage random replies for friends, best friend, boyfriend/love life
+        playful = _personal_savage_reply(q_raw)
+        if playful is not None:
+            return LoloReply(playful.answer, playful.source_label, [], playful.route, playful.language, self.mode)
 
         # 3. Verified bilingual fact handlers (12/12 regression-tested!)
         verified = self._verified_handler(q, lang)
