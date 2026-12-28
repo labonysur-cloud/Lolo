@@ -32,10 +32,10 @@ Lolo is built with zero external LLM APIs, zero pretrained model weights, and ze
 
 ---
 
-## Interface Preview
+## Architecture Diagram
 
 <p align="center">
-  <img src="docs/lolo-interface.png" alt="Lolo standalone web chat interface in light mode" width="800" />
+  <img src="docs/architecture/Lolo_Architecture_Paper_HD.png" alt="Lolo end-to-end architecture, SillyRAG v1.0, and SillyLM Transformer internals" width="100%" />
 </p>
 
 ---
@@ -152,12 +152,14 @@ Lolo/
 │   ├── index.html            # Standalone monochrome chat interface
 │   ├── style.css             # Dark and light monochrome theme
 │   ├── config.js             # Backend endpoint configuration
-│   └── app.js                # Chat client, EN/Bangla toggle, theme toggle
+│   ├── lolo3d.js             # Interactive 3D Lolo mascot with expressions and touch physics
+│   └── app.js                # Chat client, About Lolo page, EN/Bangla and theme toggles
 ├── data/                     # Curated KB, SFT JSONL, triplets, and eval queries
 ├── scripts/                  # Train, finetune, CLI chat, local server, RAG eval
 ├── tests/test_sanity.py      # Syntax, tokenizer, RAG, bilingual, and edge-case tests
 ├── kaggle/lolo-ai.ipynb      # Executed Kaggle Tesla T4 training notebook (51 cells)
-├── docs/lolo-interface.png   # Verified interface screenshot
+├── docs/architecture/
+│   └── Lolo_Architecture_Paper_HD.png  # Verified research-paper architecture diagram
 ├── wrangler.jsonc            # Cloudflare Workers static deployment config
 ├── Dockerfile                # Optional Docker deployment (PORT=7860)
 └── requirements.txt          # Minimal runtime dependencies
