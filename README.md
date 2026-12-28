@@ -10,7 +10,14 @@ Lolo is a lightweight conversational AI project built from scratch by Labony Sur
 - **SillyLM**: Randomly initialized decoder-only Transformer (`lolo/model.py`) with a custom pure-Python Byte-Level BPE tokenizer (`lolo/tokenizer.py`).
 - **SillyRAG v1.0**: Pretrained-model-free hybrid sparse and graph-augmented retrieval pipeline (`lolo/sillyrag/`).
 
-> **Project Status**: Architecture, custom tokenizer, SillyRAG v1.0, standalone bilingual inference engine (`lolo/inference.py`), Kaggle Tesla T4 training (`12,000` pretraining steps, `8` SFT epochs), `12/12` bilingual regression tests, `float16` export (`21.01 MB`, `56` verified tensors), Docker backend, and standalone web interface are complete and verified. Hugging Face Model Hub / Spaces hosting and Cloudflare deployment are the next steps.
+> **Project Status**: Live and verified end-to-end. SillyLM (`11,015,040` parameters trained on Kaggle `Tesla T4`), custom Byte-Level BPE tokenizer, SillyRAG v1.0, standalone bilingual inference engine (`lolo/inference.py`), `12/12` bilingual regression tests, Hugging Face Model Hub (`Labony/Lolo`), Hugging Face Space API (`labony-lolo.hf.space`), and Cloudflare Workers web application (`lolo.labonysur473.workers.dev`) are all deployed and operational.
+
+## Live Links
+
+- **Live Web App (Cloudflare Workers)**: [lolo.labonysur473.workers.dev](https://lolo.labonysur473.workers.dev/)
+- **Hugging Face Model Hub**: [huggingface.co/Labony/Lolo](https://huggingface.co/Labony/Lolo)
+- **Hugging Face Space API**: [huggingface.co/spaces/Labony/lolo](https://huggingface.co/spaces/Labony/lolo) (`https://labony-lolo.hf.space/health`)
+- **GitHub Repository**: [github.com/labonysur-cloud/Lolo](https://github.com/labonysur-cloud/Lolo)
 
 ---
 
@@ -226,13 +233,15 @@ Trained from random initialization on a single Kaggle `Tesla T4` GPU (`PyTorch 2
 | Export | `lolo_float16.bin` (`21.01 MB`, `56` verified tensors), `lolo_sft_ckpt.pt` (`44.08 MB`), `lolo_final_bundle.zip` (`102.23 MB`) |
 | Bilingual Regression Tests | `12/12` passed across English, Banglish, and Bangla (favorite drink, education, CGPA, and 14 documented projects) |
 
-## Free Hosting Plan (Zero Paid APIs)
+## Live Free Hosting Architecture
 
-1. **Model Weights (Hugging Face Model Hub)**: Upload `lolo_sft_ckpt.pt`, `tokenizer.json`, `lolo_float16.bin`, and `manifest.json` from the Kaggle output bundle to a free Hugging Face model repository.
-2. **Inference Backend (Hugging Face Spaces, Docker)**: Deploy this repository using the included `Dockerfile` (listens on `PORT=7860`). It exposes:
-   - `GET /health` returning service status and active mode
-   - `POST /api/chat` accepting `{"messages": [{"role": "user", "content": "..."}]}` and returning `{"choices": [{"message": {"role": "assistant", "content": "..."}}], "sources": [...], "mode": "..."}`
-3. **Standalone Web App (Cloudflare Pages / Workers)**: Deploy the `web/` directory directly with no build step required. Set `API_BASE_URL` in `web/config.js` to your Hugging Face Space URL (or enter it live in the UI via the **Endpoint** button).
+All three components are deployed on free tiers with zero paid APIs:
+
+1. **Model Weights (Hugging Face Model Hub)**: [huggingface.co/Labony/Lolo](https://huggingface.co/Labony/Lolo) hosts `lolo_sft_ckpt.pt`, `lolo_float16.bin`, `manifest.json`, `tokenizer.json`, `lolo_test_results.json`, and the Model Card (`README.md`).
+2. **Inference Backend (Hugging Face Spaces, Gradio + FastAPI)**: [huggingface.co/spaces/Labony/lolo](https://huggingface.co/spaces/Labony/lolo) downloads weights automatically from `Labony/Lolo` and serves:
+   - `GET https://labony-lolo.hf.space/health` returning `{"status": "ok", "mode": "hybrid_sillyrag_transformer"}`
+   - `POST https://labony-lolo.hf.space/api/chat` accepting `{"messages": [{"role": "user", "content": "..."}]}` and returning `{"choices": [{"message": {"role": "assistant", "content": "..."}}], "sources": [...], "route": "...", "mode": "..."}`
+3. **Standalone Web App (Cloudflare Workers)**: [lolo.labonysur473.workers.dev](https://lolo.labonysur473.workers.dev/) serves `web/` as static assets via `wrangler.jsonc`, wired to `https://labony-lolo.hf.space` in `web/config.js`.
 
 ---
 
